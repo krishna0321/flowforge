@@ -2,7 +2,7 @@
   "openapi": "3.0.3",
   "info": {
     "title": "FlowForge",
-    "version": "0.1.0"
+    "version": "0.2.0"
   },
   "servers": [
     {
@@ -260,7 +260,7 @@
                 "type": "object"
               },
               "example": {
-                "id": "6a8e0769-c2d5-46c0-b0e6-70547c981314",
+                "id": "c11851ad-3c39-408d-acef-ccfb91ff1b8b",
                 "name": "Order routing",
                 "nodes": [
                   {
@@ -336,38 +336,38 @@
                   {
                     "source": "step1",
                     "target": "step2",
-                    "id": "55cebcef-f4c4-4ec3-8412-6a895177ece7",
+                    "id": "86f1a594-c114-4b39-a48e-23ba2e201f31",
                     "sourceHandle": "out"
                   },
                   {
                     "source": "step2",
                     "target": "step3",
-                    "id": "72bc93d0-ff79-4788-8021-48d614b4eefe",
+                    "id": "05ba254e-caf2-4cf2-858b-5b67baec0a1f",
                     "sourceHandle": "yes"
                   },
                   {
                     "source": "step3",
                     "target": "step5",
-                    "id": "c8788d0f-4503-4d30-a07e-178f2166658b",
+                    "id": "4d6da7b6-9ab0-4f28-be30-f285d677064e",
                     "sourceHandle": "out"
                   },
                   {
                     "source": "step2",
                     "target": "step4",
-                    "id": "64ceb0c7-8081-4992-97df-0931f7454551",
+                    "id": "832dbcb9-c337-48e1-a627-989d63b37dfd",
                     "sourceHandle": "no"
                   },
                   {
                     "source": "step4",
                     "target": "step5",
-                    "id": "721099c7-3808-4288-b088-ef4d82b9dd7d",
+                    "id": "3b240831-6863-48e3-b44a-dc795eb49322",
                     "sourceHandle": "out"
                   }
                 ],
                 "sample": "{\n  \"name\": \"Aria Shah\",\n  \"amount\": 14500\n}",
                 "active": false,
                 "favorite": false,
-                "updated": 1798538899534
+                "updated": 1798541546728
               }
             }
           }
@@ -475,7 +475,7 @@
                 "type": "object"
               },
               "example": {
-                "id": "6a8e0769-c2d5-46c0-b0e6-70547c981314",
+                "id": "c11851ad-3c39-408d-acef-ccfb91ff1b8b",
                 "name": "Order routing",
                 "nodes": [
                   {
@@ -551,38 +551,38 @@
                   {
                     "source": "step1",
                     "target": "step2",
-                    "id": "55cebcef-f4c4-4ec3-8412-6a895177ece7",
+                    "id": "86f1a594-c114-4b39-a48e-23ba2e201f31",
                     "sourceHandle": "out"
                   },
                   {
                     "source": "step2",
                     "target": "step3",
-                    "id": "72bc93d0-ff79-4788-8021-48d614b4eefe",
+                    "id": "05ba254e-caf2-4cf2-858b-5b67baec0a1f",
                     "sourceHandle": "yes"
                   },
                   {
                     "source": "step3",
                     "target": "step5",
-                    "id": "c8788d0f-4503-4d30-a07e-178f2166658b",
+                    "id": "4d6da7b6-9ab0-4f28-be30-f285d677064e",
                     "sourceHandle": "out"
                   },
                   {
                     "source": "step2",
                     "target": "step4",
-                    "id": "64ceb0c7-8081-4992-97df-0931f7454551",
+                    "id": "832dbcb9-c337-48e1-a627-989d63b37dfd",
                     "sourceHandle": "no"
                   },
                   {
                     "source": "step4",
                     "target": "step5",
-                    "id": "721099c7-3808-4288-b088-ef4d82b9dd7d",
+                    "id": "3b240831-6863-48e3-b44a-dc795eb49322",
                     "sourceHandle": "out"
                   }
                 ],
                 "sample": "{\n  \"name\": \"Aria Shah\",\n  \"amount\": 14500\n}",
                 "active": false,
                 "favorite": false,
-                "updated": 1798538899534
+                "updated": 1798541546728
               }
             }
           }
@@ -649,7 +649,7 @@
                 "type": "object"
               },
               "example": {
-                "id": "6a8e0769-c2d5-46c0-b0e6-70547c981314",
+                "id": "c11851ad-3c39-408d-acef-ccfb91ff1b8b",
                 "name": "Order routing",
                 "nodes": [
                   {
@@ -725,38 +725,38 @@
                   {
                     "source": "step1",
                     "target": "step2",
-                    "id": "55cebcef-f4c4-4ec3-8412-6a895177ece7",
+                    "id": "86f1a594-c114-4b39-a48e-23ba2e201f31",
                     "sourceHandle": "out"
                   },
                   {
                     "source": "step2",
                     "target": "step3",
-                    "id": "72bc93d0-ff79-4788-8021-48d614b4eefe",
+                    "id": "05ba254e-caf2-4cf2-858b-5b67baec0a1f",
                     "sourceHandle": "yes"
                   },
                   {
                     "source": "step3",
                     "target": "step5",
-                    "id": "c8788d0f-4503-4d30-a07e-178f2166658b",
+                    "id": "4d6da7b6-9ab0-4f28-be30-f285d677064e",
                     "sourceHandle": "out"
                   },
                   {
                     "source": "step2",
                     "target": "step4",
-                    "id": "64ceb0c7-8081-4992-97df-0931f7454551",
+                    "id": "832dbcb9-c337-48e1-a627-989d63b37dfd",
                     "sourceHandle": "no"
                   },
                   {
                     "source": "step4",
                     "target": "step5",
-                    "id": "721099c7-3808-4288-b088-ef4d82b9dd7d",
+                    "id": "3b240831-6863-48e3-b44a-dc795eb49322",
                     "sourceHandle": "out"
                   }
                 ],
                 "sample": "{\n  \"name\": \"Aria Shah\",\n  \"amount\": 14500\n}",
                 "active": false,
                 "favorite": false,
-                "updated": 1798538899534
+                "updated": 1798541546728
               }
             }
           }
@@ -787,6 +787,123 @@
             }
           }
         ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object"
+              },
+              "example": {}
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "JSON result"
+          },
+          "default": {
+            "description": "JSON error with error property"
+          }
+        }
+      }
+    },
+    "/flows/{id}/versions": {
+      "get": {
+        "summary": "GET flows/{id}/versions",
+        "security": [
+          {
+            "cookie": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "JSON result"
+          },
+          "default": {
+            "description": "JSON error with error property"
+          }
+        }
+      },
+      "post": {
+        "summary": "POST flows/{id}/versions",
+        "security": [
+          {
+            "cookie": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object"
+              },
+              "example": {
+                "name": "Original rules"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "JSON result"
+          },
+          "default": {
+            "description": "JSON error with error property"
+          }
+        }
+      },
+      "delete": {
+        "summary": "DELETE flows/{id}/versions",
+        "security": [
+          {
+            "cookie": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object"
+              },
+              "example": {
+                "id": "{{versionId}}"
+              }
+            }
+          }
+        },
         "responses": {
           "200": {
             "description": "JSON result"

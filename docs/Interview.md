@@ -6,12 +6,12 @@ A visual automation editor that shows how data moves through decisions, API call
 
 ## Portfolio description
 
-FlowForge lets visitors edit and run workflows directly in a browser. A shared TypeScript engine powers both the public sandbox and a local Node.js application with SQLite jobs, authenticated triggers and execution history. The editor shows what each step received, produced or skipped. Eleven examples include fictional production planning, order routing and CSV filtering.
+FlowForge lets visitors edit and run workflows directly in a browser. A shared TypeScript engine powers both the public sandbox and a local Node.js application with SQLite jobs, authenticated triggers and execution history. The editor shows what each step received, produced or skipped. Fifteen examples include fictional production planning, order routing and CSV filtering.
 
 ## Résumé bullets
 
 - Built a React and TypeScript workflow editor with drag-and-drop connections, graph validation, automatic layout and step previews.
-- Implemented 21 executable node types with branching, bounded data processing and three fixed external API integrations.
+- Implemented 25 executable node types with branching, bounded data processing and three fixed external API integrations.
 - Developed a Node.js and SQLite job runner with owner-scoped history, verified webhooks and snapshot recovery, covered by engine, API and Playwright tests.
 
 Use only statements you can demonstrate. Explain how you used AI assistance and which parts you personally reviewed or extended.

@@ -9,7 +9,7 @@ A visual workflow builder for exploring business rules. Start with a fictional o
 ## First minute
 
 1. Click **Run workflow**. For the sample ₹14,500 order, Priority alert succeeds and Save order is skipped.
-2. Open **Input**, change the amount to 8000, and run again. Open **Records** to find the order.
+2. Choose **₹8,000** under **Test data**, and run again. Open **Records** to find the order.
 3. Choose **Templates** and try Production planning. Its 80 units take 320 simulated machine minutes.
 4. Use Workflows to export your changes. Settings can reset this browser's demo.
 
@@ -57,9 +57,9 @@ The Playwright spec starts a temporary in-memory server. The last two commands n
 
 ## What's included
 
-- 21 executable types plus sticky notes, 11 templates and a deterministic threshold builder.
+- 25 executable types plus sticky notes, 15 templates and a deterministic rule builder.
 - Search, drag and drop, inspector, individual tests, undo/redo, keyboard shortcuts, minimap and layout controls.
 - Local registration, session cookies, code-based password resets, authenticated JSON triggers, schedules, bounded queue concurrency, run snapshots, cancellation and retry.
-- [Mobile screenshot](docs/mobile.png), [OpenAPI](docs/openapi.json), [Postman](docs/flowforge.postman_collection.json), [security review](SECURITY.md), [interview guide](docs/Interview.md) and [roadmap](CHANGELOG.md).
+- [Templates](docs/templates.png), [Dashboard](docs/dashboard.png), [Mobile screenshot](docs/mobile.png), [OpenAPI](docs/openapi.json), [Postman](docs/flowforge.postman_collection.json), [security review](SECURITY.md), [interview guide](docs/Interview.md) and [roadmap](CHANGELOG.md).
 
 The hosted demo uses sample trigger data. Background jobs, actual webhook ingestion and SQL persistence require the local server. No email delivery, OAuth, hosted private accounts, general secret vault or team sharing is included.

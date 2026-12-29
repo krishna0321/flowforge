@@ -1,3 +1,22 @@
+# FlowForge 0.2.0 · 29 December 2026
+
+- [x] Editor redesign, workflow switcher, editable sample fields and validation.
+- [x] Named checkpoints saved in browser storage or owner-scoped SQLite. Restore creates an inactive copy.
+- [x] 25 executable types, 15 templates and an expanded guided rule builder.
+- [x] Searchable records, CSV and JSON downloads, run filters, template previews, statistics and responsive controls.
+- [x] API examples, Postman, documentation, updated desktop and mobile screenshots.
+- [ ] Hosted account backend and continuous server jobs remain outside this demo.
+
+## Verification
+
+Strict type checking, Vite build, Oxlint and Prettier passed. npm audit reported zero known vulnerabilities at the time of testing. The main script was approximately 579 kB, 182 kB gzip. Vite warned about chunk size and client directives in dependencies. No new Lighthouse score is claimed.
+
+47 Node tests passed, including owner isolation for versions and tests of the new row operations. Three Playwright Chromium journeys passed on Linux. They cover both local modes, registration, editing, six viewport widths, checkpoints, restore, filtering, CSV content, the guided builder and persistence after reload. Tests use fictional inputs. The HTTP adapters are unchanged. The previous live checks below are historical. The browser test of demo mode runs the built site locally.
+
+The public demo keeps the most recent 12 runs and stores versions per browser profile. It cannot perform unattended jobs or receive real inbound triggers. The local Node service handles accounts, triggers and scheduling. The UI reads the latest 100 local flows and runs. No OAuth, secret vault, outbound email or team administration is included. Save exports before clearing site data. Existing backups, credentials and execution snapshots should stay private.
+
+## Previous release record
+
 # FlowForge 0.1.0 · 29 December 2026
 
 - [x] Separate Git repository and strict TypeScript build.

@@ -24,6 +24,9 @@ const endpoints = [
   "GET flows/{id}",
   "PUT flows/{id}",
   "DELETE flows/{id}",
+  "GET flows/{id}/versions",
+  "POST flows/{id}/versions",
+  "DELETE flows/{id}/versions",
   "POST flows/{id}/duplicate",
   "POST flows/{id}/key",
   "POST flows/{id}/run",
@@ -38,29 +41,35 @@ const paths: Record<string, Record<string, unknown>> = {};
 const item = endpoints.map((name) => {
   const [method, path] = name.split(" "),
     auth = ["login", "register", "reset"].includes(path);
-  const example = auth
-    ? {
-        email: "{{email}}",
-        password: "{{password}}",
-        ...(path === "reset" ? { recovery: "{{recovery}}" } : {}),
-      }
-    : path === "test"
-      ? { node: templates[0][0].nodes[1], input: { amount: 11000 } }
-      : path === "validate" ||
-          (path === "flows" && method === "POST") ||
-          method === "PUT"
-        ? templates[0][0]
-        : path.endsWith("/run")
-          ? { input: { name: "Aria", amount: 5000 } }
-          : path.startsWith("hooks")
-            ? { name: "Aria", amount: 13000 }
-            : {};
-  const body = method === "POST" || method === "PUT",
+  const example = path.endsWith("/versions")
+    ? method === "DELETE"
+      ? { id: "{{versionId}}" }
+      : { name: "Original rules" }
+    : auth
+      ? {
+          email: "{{email}}",
+          password: "{{password}}",
+          ...(path === "reset" ? { recovery: "{{recovery}}" } : {}),
+        }
+      : path === "test"
+        ? { node: templates[0][0].nodes[1], input: { amount: 11000 } }
+        : path === "validate" ||
+            (path === "flows" && method === "POST") ||
+            method === "PUT"
+          ? templates[0][0]
+          : path.endsWith("/run")
+            ? { input: { name: "Aria", amount: 5000 } }
+            : path.startsWith("hooks")
+              ? { name: "Aria", amount: 13000 }
+              : {};
+  const body = method === "DELETE" || method === "POST" || method === "PUT",
     hook = path.startsWith("hooks");
   const status =
     hook || path.endsWith("/run") || path.endsWith("/retry")
       ? "202"
-      : path.endsWith("/duplicate") || name === "POST flows"
+      : name === "POST flows/{id}/versions" ||
+          path.endsWith("/duplicate") ||
+          name === "POST flows"
         ? "201"
         : "200";
   (paths["/" + path] ??= {})[method.toLowerCase()] = {
@@ -109,7 +118,7 @@ const item = endpoints.map((name) => {
 });
 save("openapi", {
   openapi: "3.0.3",
-  info: { title: "FlowForge", version: "0.1.0" },
+  info: { title: "FlowForge", version: "0.2.0" },
   servers: [{ url: "http://127.0.0.1:4080/api" }],
   components: {
     securitySchemes: {

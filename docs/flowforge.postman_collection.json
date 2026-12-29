@@ -169,7 +169,7 @@
         ],
         "body": {
           "mode": "raw",
-          "raw": "{\"id\":\"6a8e0769-c2d5-46c0-b0e6-70547c981314\",\"name\":\"Order routing\",\"nodes\":[{\"id\":\"step1\",\"type\":\"Form\",\"position\":{\"x\":0,\"y\":0},\"data\":{\"label\":\"New order\",\"config\":{}}},{\"id\":\"step2\",\"type\":\"Condition\",\"position\":{\"x\":260,\"y\":0},\"data\":{\"label\":\"Check value\",\"config\":{\"field\":\"amount\",\"operator\":\">\",\"value\":\"10000\"}}},{\"id\":\"step3\",\"type\":\"Notify\",\"position\":{\"x\":530,\"y\":-119},\"data\":{\"label\":\"Priority alert\",\"config\":{\"message\":\"Review {{trigger.name}}\"}}},{\"id\":\"step4\",\"type\":\"Record\",\"position\":{\"x\":530,\"y\":119},\"data\":{\"label\":\"Save order\",\"config\":{\"table\":\"orders\"}}},{\"id\":\"step5\",\"type\":\"Merge\",\"position\":{\"x\":790,\"y\":0},\"data\":{\"label\":\"Collect results\",\"config\":{}}}],\"edges\":[{\"source\":\"step1\",\"target\":\"step2\",\"id\":\"55cebcef-f4c4-4ec3-8412-6a895177ece7\",\"sourceHandle\":\"out\"},{\"source\":\"step2\",\"target\":\"step3\",\"id\":\"72bc93d0-ff79-4788-8021-48d614b4eefe\",\"sourceHandle\":\"yes\"},{\"source\":\"step3\",\"target\":\"step5\",\"id\":\"c8788d0f-4503-4d30-a07e-178f2166658b\",\"sourceHandle\":\"out\"},{\"source\":\"step2\",\"target\":\"step4\",\"id\":\"64ceb0c7-8081-4992-97df-0931f7454551\",\"sourceHandle\":\"no\"},{\"source\":\"step4\",\"target\":\"step5\",\"id\":\"721099c7-3808-4288-b088-ef4d82b9dd7d\",\"sourceHandle\":\"out\"}],\"sample\":\"{\\n  \\\"name\\\": \\\"Aria Shah\\\",\\n  \\\"amount\\\": 14500\\n}\",\"active\":false,\"favorite\":false,\"updated\":1798538899534}"
+          "raw": "{\"id\":\"c11851ad-3c39-408d-acef-ccfb91ff1b8b\",\"name\":\"Order routing\",\"nodes\":[{\"id\":\"step1\",\"type\":\"Form\",\"position\":{\"x\":0,\"y\":0},\"data\":{\"label\":\"New order\",\"config\":{}}},{\"id\":\"step2\",\"type\":\"Condition\",\"position\":{\"x\":260,\"y\":0},\"data\":{\"label\":\"Check value\",\"config\":{\"field\":\"amount\",\"operator\":\">\",\"value\":\"10000\"}}},{\"id\":\"step3\",\"type\":\"Notify\",\"position\":{\"x\":530,\"y\":-119},\"data\":{\"label\":\"Priority alert\",\"config\":{\"message\":\"Review {{trigger.name}}\"}}},{\"id\":\"step4\",\"type\":\"Record\",\"position\":{\"x\":530,\"y\":119},\"data\":{\"label\":\"Save order\",\"config\":{\"table\":\"orders\"}}},{\"id\":\"step5\",\"type\":\"Merge\",\"position\":{\"x\":790,\"y\":0},\"data\":{\"label\":\"Collect results\",\"config\":{}}}],\"edges\":[{\"source\":\"step1\",\"target\":\"step2\",\"id\":\"86f1a594-c114-4b39-a48e-23ba2e201f31\",\"sourceHandle\":\"out\"},{\"source\":\"step2\",\"target\":\"step3\",\"id\":\"05ba254e-caf2-4cf2-858b-5b67baec0a1f\",\"sourceHandle\":\"yes\"},{\"source\":\"step3\",\"target\":\"step5\",\"id\":\"4d6da7b6-9ab0-4f28-be30-f285d677064e\",\"sourceHandle\":\"out\"},{\"source\":\"step2\",\"target\":\"step4\",\"id\":\"832dbcb9-c337-48e1-a627-989d63b37dfd\",\"sourceHandle\":\"no\"},{\"source\":\"step4\",\"target\":\"step5\",\"id\":\"3b240831-6863-48e3-b44a-dc795eb49322\",\"sourceHandle\":\"out\"}],\"sample\":\"{\\n  \\\"name\\\": \\\"Aria Shah\\\",\\n  \\\"amount\\\": 14500\\n}\",\"active\":false,\"favorite\":false,\"updated\":1798541546728}"
         }
       }
     },
@@ -216,7 +216,7 @@
         ],
         "body": {
           "mode": "raw",
-          "raw": "{\"id\":\"6a8e0769-c2d5-46c0-b0e6-70547c981314\",\"name\":\"Order routing\",\"nodes\":[{\"id\":\"step1\",\"type\":\"Form\",\"position\":{\"x\":0,\"y\":0},\"data\":{\"label\":\"New order\",\"config\":{}}},{\"id\":\"step2\",\"type\":\"Condition\",\"position\":{\"x\":260,\"y\":0},\"data\":{\"label\":\"Check value\",\"config\":{\"field\":\"amount\",\"operator\":\">\",\"value\":\"10000\"}}},{\"id\":\"step3\",\"type\":\"Notify\",\"position\":{\"x\":530,\"y\":-119},\"data\":{\"label\":\"Priority alert\",\"config\":{\"message\":\"Review {{trigger.name}}\"}}},{\"id\":\"step4\",\"type\":\"Record\",\"position\":{\"x\":530,\"y\":119},\"data\":{\"label\":\"Save order\",\"config\":{\"table\":\"orders\"}}},{\"id\":\"step5\",\"type\":\"Merge\",\"position\":{\"x\":790,\"y\":0},\"data\":{\"label\":\"Collect results\",\"config\":{}}}],\"edges\":[{\"source\":\"step1\",\"target\":\"step2\",\"id\":\"55cebcef-f4c4-4ec3-8412-6a895177ece7\",\"sourceHandle\":\"out\"},{\"source\":\"step2\",\"target\":\"step3\",\"id\":\"72bc93d0-ff79-4788-8021-48d614b4eefe\",\"sourceHandle\":\"yes\"},{\"source\":\"step3\",\"target\":\"step5\",\"id\":\"c8788d0f-4503-4d30-a07e-178f2166658b\",\"sourceHandle\":\"out\"},{\"source\":\"step2\",\"target\":\"step4\",\"id\":\"64ceb0c7-8081-4992-97df-0931f7454551\",\"sourceHandle\":\"no\"},{\"source\":\"step4\",\"target\":\"step5\",\"id\":\"721099c7-3808-4288-b088-ef4d82b9dd7d\",\"sourceHandle\":\"out\"}],\"sample\":\"{\\n  \\\"name\\\": \\\"Aria Shah\\\",\\n  \\\"amount\\\": 14500\\n}\",\"active\":false,\"favorite\":false,\"updated\":1798538899534}"
+          "raw": "{\"id\":\"c11851ad-3c39-408d-acef-ccfb91ff1b8b\",\"name\":\"Order routing\",\"nodes\":[{\"id\":\"step1\",\"type\":\"Form\",\"position\":{\"x\":0,\"y\":0},\"data\":{\"label\":\"New order\",\"config\":{}}},{\"id\":\"step2\",\"type\":\"Condition\",\"position\":{\"x\":260,\"y\":0},\"data\":{\"label\":\"Check value\",\"config\":{\"field\":\"amount\",\"operator\":\">\",\"value\":\"10000\"}}},{\"id\":\"step3\",\"type\":\"Notify\",\"position\":{\"x\":530,\"y\":-119},\"data\":{\"label\":\"Priority alert\",\"config\":{\"message\":\"Review {{trigger.name}}\"}}},{\"id\":\"step4\",\"type\":\"Record\",\"position\":{\"x\":530,\"y\":119},\"data\":{\"label\":\"Save order\",\"config\":{\"table\":\"orders\"}}},{\"id\":\"step5\",\"type\":\"Merge\",\"position\":{\"x\":790,\"y\":0},\"data\":{\"label\":\"Collect results\",\"config\":{}}}],\"edges\":[{\"source\":\"step1\",\"target\":\"step2\",\"id\":\"86f1a594-c114-4b39-a48e-23ba2e201f31\",\"sourceHandle\":\"out\"},{\"source\":\"step2\",\"target\":\"step3\",\"id\":\"05ba254e-caf2-4cf2-858b-5b67baec0a1f\",\"sourceHandle\":\"yes\"},{\"source\":\"step3\",\"target\":\"step5\",\"id\":\"4d6da7b6-9ab0-4f28-be30-f285d677064e\",\"sourceHandle\":\"out\"},{\"source\":\"step2\",\"target\":\"step4\",\"id\":\"832dbcb9-c337-48e1-a627-989d63b37dfd\",\"sourceHandle\":\"no\"},{\"source\":\"step4\",\"target\":\"step5\",\"id\":\"3b240831-6863-48e3-b44a-dc795eb49322\",\"sourceHandle\":\"out\"}],\"sample\":\"{\\n  \\\"name\\\": \\\"Aria Shah\\\",\\n  \\\"amount\\\": 14500\\n}\",\"active\":false,\"favorite\":false,\"updated\":1798541546728}"
         }
       }
     },
@@ -246,7 +246,7 @@
         ],
         "body": {
           "mode": "raw",
-          "raw": "{\"id\":\"6a8e0769-c2d5-46c0-b0e6-70547c981314\",\"name\":\"Order routing\",\"nodes\":[{\"id\":\"step1\",\"type\":\"Form\",\"position\":{\"x\":0,\"y\":0},\"data\":{\"label\":\"New order\",\"config\":{}}},{\"id\":\"step2\",\"type\":\"Condition\",\"position\":{\"x\":260,\"y\":0},\"data\":{\"label\":\"Check value\",\"config\":{\"field\":\"amount\",\"operator\":\">\",\"value\":\"10000\"}}},{\"id\":\"step3\",\"type\":\"Notify\",\"position\":{\"x\":530,\"y\":-119},\"data\":{\"label\":\"Priority alert\",\"config\":{\"message\":\"Review {{trigger.name}}\"}}},{\"id\":\"step4\",\"type\":\"Record\",\"position\":{\"x\":530,\"y\":119},\"data\":{\"label\":\"Save order\",\"config\":{\"table\":\"orders\"}}},{\"id\":\"step5\",\"type\":\"Merge\",\"position\":{\"x\":790,\"y\":0},\"data\":{\"label\":\"Collect results\",\"config\":{}}}],\"edges\":[{\"source\":\"step1\",\"target\":\"step2\",\"id\":\"55cebcef-f4c4-4ec3-8412-6a895177ece7\",\"sourceHandle\":\"out\"},{\"source\":\"step2\",\"target\":\"step3\",\"id\":\"72bc93d0-ff79-4788-8021-48d614b4eefe\",\"sourceHandle\":\"yes\"},{\"source\":\"step3\",\"target\":\"step5\",\"id\":\"c8788d0f-4503-4d30-a07e-178f2166658b\",\"sourceHandle\":\"out\"},{\"source\":\"step2\",\"target\":\"step4\",\"id\":\"64ceb0c7-8081-4992-97df-0931f7454551\",\"sourceHandle\":\"no\"},{\"source\":\"step4\",\"target\":\"step5\",\"id\":\"721099c7-3808-4288-b088-ef4d82b9dd7d\",\"sourceHandle\":\"out\"}],\"sample\":\"{\\n  \\\"name\\\": \\\"Aria Shah\\\",\\n  \\\"amount\\\": 14500\\n}\",\"active\":false,\"favorite\":false,\"updated\":1798538899534}"
+          "raw": "{\"id\":\"c11851ad-3c39-408d-acef-ccfb91ff1b8b\",\"name\":\"Order routing\",\"nodes\":[{\"id\":\"step1\",\"type\":\"Form\",\"position\":{\"x\":0,\"y\":0},\"data\":{\"label\":\"New order\",\"config\":{}}},{\"id\":\"step2\",\"type\":\"Condition\",\"position\":{\"x\":260,\"y\":0},\"data\":{\"label\":\"Check value\",\"config\":{\"field\":\"amount\",\"operator\":\">\",\"value\":\"10000\"}}},{\"id\":\"step3\",\"type\":\"Notify\",\"position\":{\"x\":530,\"y\":-119},\"data\":{\"label\":\"Priority alert\",\"config\":{\"message\":\"Review {{trigger.name}}\"}}},{\"id\":\"step4\",\"type\":\"Record\",\"position\":{\"x\":530,\"y\":119},\"data\":{\"label\":\"Save order\",\"config\":{\"table\":\"orders\"}}},{\"id\":\"step5\",\"type\":\"Merge\",\"position\":{\"x\":790,\"y\":0},\"data\":{\"label\":\"Collect results\",\"config\":{}}}],\"edges\":[{\"source\":\"step1\",\"target\":\"step2\",\"id\":\"86f1a594-c114-4b39-a48e-23ba2e201f31\",\"sourceHandle\":\"out\"},{\"source\":\"step2\",\"target\":\"step3\",\"id\":\"05ba254e-caf2-4cf2-858b-5b67baec0a1f\",\"sourceHandle\":\"yes\"},{\"source\":\"step3\",\"target\":\"step5\",\"id\":\"4d6da7b6-9ab0-4f28-be30-f285d677064e\",\"sourceHandle\":\"out\"},{\"source\":\"step2\",\"target\":\"step4\",\"id\":\"832dbcb9-c337-48e1-a627-989d63b37dfd\",\"sourceHandle\":\"no\"},{\"source\":\"step4\",\"target\":\"step5\",\"id\":\"3b240831-6863-48e3-b44a-dc795eb49322\",\"sourceHandle\":\"out\"}],\"sample\":\"{\\n  \\\"name\\\": \\\"Aria Shah\\\",\\n  \\\"amount\\\": 14500\\n}\",\"active\":false,\"favorite\":false,\"updated\":1798541546728}"
         }
       }
     },
@@ -260,7 +260,58 @@
             "key": "Content-Type",
             "value": "application/json"
           }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{}"
+        }
+      }
+    },
+    {
+      "name": "GET flows/{id}/versions",
+      "request": {
+        "method": "GET",
+        "url": "{{base}}/flows/{{id}}/versions",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
         ]
+      }
+    },
+    {
+      "name": "POST flows/{id}/versions",
+      "request": {
+        "method": "POST",
+        "url": "{{base}}/flows/{{id}}/versions",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\"name\":\"Original rules\"}"
+        }
+      }
+    },
+    {
+      "name": "DELETE flows/{id}/versions",
+      "request": {
+        "method": "DELETE",
+        "url": "{{base}}/flows/{{id}}/versions",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\"id\":\"{{versionId}}\"}"
+        }
       }
     },
     {
