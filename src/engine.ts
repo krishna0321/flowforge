@@ -1,3 +1,4 @@
+import { inspectData, safeError } from "./privacy.ts";
 import { z } from "zod";
 import Papa from "papaparse";
 z.config({ jitless: true });
@@ -59,6 +60,10 @@ export const nodeSchema = z
     }),
   })
   .superRefine((n, ctx) => {
+    if (
+      Object.keys(n.data.config).some((k) => !Object.hasOwn(library[n.type], k))
+    )
+      ctx.addIssue({ code: "custom", message: "Unknown node setting" });
     for (const k of Object.keys(library[n.type])) {
       const v = n.data.config[k];
       if (!v?.trim() || (options[k] && !options[k].includes(v)))
@@ -120,9 +125,11 @@ export function ports(n: Block) {
         : ["out"];
 }
 export function order(flow: Flow, strict = true) {
+  inspectData(flow);
   const { nodes, edges } = schema.parse(flow),
     list = nodes.filter((n) => n.type !== "Note"),
     byId = new Map(list.map((n) => [n.id, n]));
+  if (flow.sample.trim()) JSON.parse(flow.sample);
   check(
     new Set(nodes.map((n) => n.id)).size === nodes.length,
     "Duplicate node",
@@ -201,6 +208,7 @@ export function mapValue(text: string, context: Data) {
     : text.replace(/\{\{([\w.-]+)\}\}/g, (_, p) => String(get(p)));
 }
 export function bounded(data: unknown, max = 48000) {
+  inspectData(data);
   const raw = JSON.stringify(data);
   check(raw && raw.length <= max, "Data exceeds limit");
   return JSON.parse(raw);
@@ -216,6 +224,7 @@ export async function request(
       const res = await transport(services[service as keyof typeof services], {
         redirect: "error",
         credentials: "omit",
+        referrerPolicy: "no-referrer",
         signal: AbortSignal.any([signal, AbortSignal.timeout(8000)]),
       });
       check(res.ok && res.body, "Service returned " + res.status);
@@ -538,16 +547,14 @@ export async function execute(
         bounded(run.steps, 320000);
       } catch (e) {
         s.status = abort.aborted ? "Cancelled" : "Failed";
-        s.error = signal.aborted
-          ? "Execution stopped"
-          : String(e).slice(0, 200);
+        s.error = signal.aborted ? "Execution stopped" : safeError(e);
         throw Error(s.error);
       }
     }
     run.status = "Successful";
   } catch (e) {
     run.status = abort.aborted ? "Cancelled" : "Failed";
-    run.error = String(e).slice(0, 240);
+    run.error = safeError(e);
   }
   progress(run);
   return run;
@@ -560,3 +567,19 @@ export const job = (flow: Flow, input: unknown): Run => ({
   status: "Pending",
   steps: [],
 });
+
+export function importBatch(input: unknown): Flow[] {
+  check(
+    Array.isArray(input) && input.length >= 1 && input.length <= 100,
+    "Import 1–100 workflow definitions",
+  );
+  return input.map((value) => {
+    const flow = schema.parse(value);
+    order(flow, false);
+    check(
+      new TextEncoder().encode(JSON.stringify(flow)).length <= 90000,
+      "Maximum workflow size is 90 KB",
+    );
+    return { ...flow, id: uid(), updated: Date.now(), active: false };
+  });
+}
