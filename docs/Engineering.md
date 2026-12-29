@@ -114,3 +114,11 @@ The local API includes five additional operations. Send JSON for every write, in
 | DELETE history | Pass {"confirm":"clear-completed"} to delete all completed, failed and cancelled runs for this owner. Cascading deletion removes related effects and the run's deduplication entry. |
 
 Settings exports the definitions currently loaded, including sample data. Workflows imports a file of up to 950 KB or a single definition of up to 90 KB. Structural and data limits also apply. Runs, saved checkpoints and webhook keys do not transfer. Use the database backup procedure above to preserve the complete local account installation.
+
+## Release 0.4 preview semantics
+
+The Test data panel offers boundary previews for the first eligible numeric < or > Condition with a direct edge from the trigger. Supply a top-level numeric sample and a constant decimal cutoff with up to six places. The preview uses the cutoff's written precision. For 10 it checks 9, 10 and 11. For 10.00 it checks 9.99, 10.00 and 10.01. Values beyond the supported scaled range, expressions and nested fields are excluded.
+
+The browser executes three copied inputs through the shared runner. Changing the workflow discards stale results. Any downstream failure is shown on that case. The preview does not write database effects or contact providers. HTTP and Delay workflows are excluded. A passing preview shows what the rule does for these cases. It cannot decide whether the business requirement is correct.
+
+URL fragments #guide and #welcome open the guide and introduction. The public catalog can copy links such as ?private=1#template/production-planning. Only names matching a built-in starter are recognized. No graph is imported from the URL. The local server serves the PDF from an explicit file path.

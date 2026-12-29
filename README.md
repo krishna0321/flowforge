@@ -6,9 +6,21 @@ A visual workflow builder for exploring business rules. Start with a fictional o
 
 ![Order routing on the local app](docs/editor.png)
 
+## Quick guide
+
+[Read the two-page guide](public/FlowForge-Guide.pdf) · [Open the guided example](https://flowforge-krishna0321.quartzfalcon1024.chatgpt.site/?private=1#guide) · [Try production planning](https://flowforge-krishna0321.quartzfalcon1024.chatgpt.site/?private=1#template/production-planning)
+
 ## Try the interactive introduction
 
 [Move the order slider](https://flowforge-krishna0321.quartzfalcon1024.chatgpt.site/?private=1#welcome) and choose **Create a draft**. This link starts a temporary session. Reloading it clears the temporary workspace and leaves the saved demo alone.
+
+## Check a rule before running it
+
+Open **Test data → Test boundaries** on Order routing. The engine previews 9,999, 10,000 and 10,001 without saving runs, inbox items or records. Only 10,001 goes to review. Select any row to set the test input. Then choose **Run workflow** to produce a normal saved result.
+
+![Order rule preview](docs/boundary-tests.png)
+
+Use **Copy link** on a public template to share an example. The link opens a temporary session and includes the starter name only. Edits, run history and account data stay out of the URL.
 
 ## First minute in the editor
 

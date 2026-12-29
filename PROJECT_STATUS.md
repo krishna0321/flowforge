@@ -1,3 +1,14 @@
+# FlowForge 0.4.0 · 29 December 2026
+
+The guided walkthrough, downloadable PDF, private starter links and boundary previews are available in this release. Public examples use browser storage or temporary memory. Real inbound triggers, accounts and background work require the local application.
+
+- 56 Node tests passed, including numeric cutoffs, decimal precision, offline restrictions and downstream errors.
+- 13 Chromium journeys passed on Linux, including guide delivery in both editions, template link copying, workflow preview and loading a test case into a saved run.
+- Strict build, lint and formatting passed. The dependency audit reported zero known vulnerabilities at review time.
+- These are local checks. Hosted CI and cross-browser certification are separate.
+
+## Previous releases
+
 # FlowForge 0.3.0 · 29 December 2026
 
 ## Verification
@@ -13,7 +24,7 @@
 
 Browser tests use a local build of both editions. The viewport checks include widths from 390 to 1920 pixels. Browser coverage is Chromium on Linux. Windows, Safari and Firefox were not independently tested. No new Lighthouse score is claimed. See SECURITY.md for the scope of the review.
 
-The public site is a sample workspace. The SQLite server runs locally and requires a trusted host for account storage, background jobs and real inbound triggers. There is no hosted user database, outbound email delivery, OAuth, team sharing or general secret vault. The rule builder is deterministic. GitHub publication and hosted CI execution are deferred.
+The public site is a sample workspace. The SQLite server runs locally and requires a trusted host for account storage, background jobs and real inbound triggers. There is no hosted user database, outbound email delivery, OAuth, team sharing or general secret vault. The rule builder is deterministic. No hosted CI result was recorded for this build.
 
 ## Earlier results
 

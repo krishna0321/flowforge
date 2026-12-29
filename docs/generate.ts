@@ -129,7 +129,7 @@ const item = endpoints.map((name) => {
 });
 save("openapi", {
   openapi: "3.0.3",
-  info: { title: "FlowForge", version: "0.3.0" },
+  info: { title: "FlowForge", version: "0.4.0" },
   servers: [{ url: "http://127.0.0.1:4080/api" }],
   components: {
     securitySchemes: {

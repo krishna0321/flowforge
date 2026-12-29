@@ -1,3 +1,10 @@
+# 0.4.0 · Test and explain a workflow
+
+- Check the cutoff of an eligible numeric rule using three offline previews. Load a case directly into the editor.
+- Share built-in templates through temporary links without including saved edits.
+- Follow the in-app order exercise or open the two-page PDF. It covers the example, architecture, storage, limitations and an interview introduction.
+- Add four engine tests and three Chromium journeys. Preserve existing workflow data without a database migration.
+
 # 0.3.0 · Run comparison and privacy
 
 - Create an order workflow from an interactive routing preview. Compare the latest execution to an earlier one, inspect step inputs and outputs, then restore a copy with the actual trigger data.

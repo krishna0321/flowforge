@@ -1,4 +1,4 @@
-# FlowForge 0.3.0 security review
+# FlowForge 0.4.0 security review
 
 **29 December 2026 · Application code and local test environment**
 
@@ -14,6 +14,12 @@ The hosted edition is suitable for demonstrations with fictional data. Run the a
 | Fixed HTTP actions | The browser or local server contacts one of three predefined services. The provider receives ordinary network metadata. | Use offline examples to avoid external requests. The app does not attach workflow data, cookies or a referrer to these GETs. |
 
 **Keep credentials and personal data out of workflows.** Common credential property names, bearer-like values and private key markers are blocked, including in nested JSON samples. This cannot identify every sensitive string, every file format or data already stored by previous releases. Removing a workflow also removes its versions. Run snapshots survive until cleared. Clearing history also removes matching inbox items, records and webhook deduplication entries. A repeated webhook can then run again. Clearing is logical deletion and does not erase downloads, backups or database remnants.
+
+## Shared examples and previews
+
+The public template link uses a fixed template name and temporary mode. It does not serialize the current graph or its input. A visitor opens the catalog and explicitly creates the draft. The copy button writes the link to the system clipboard. The clipboard may be shared with other apps.
+
+Boundary previews run in the browser and reject workflows containing HTTP or Delay nodes. They produce no saved jobs, records or notifications. Selecting a result edits the current sample, which follows normal draft saving rules. Pressing Run workflow performs a normal execution.
 
 ## Controls implemented
 
