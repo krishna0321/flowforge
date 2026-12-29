@@ -13,7 +13,9 @@ import {
   ClipboardCopy,
 } from "lucide-react";
 import { schema, order, uid, type Flow, type Run } from "./engine";
-import { api, server } from "./store";
+import { Changes } from "./Review";
+import { inspectData } from "./privacy";
+import { api, server, storage, verifySample } from "./store";
 import { pretty, download } from "./ui";
 export function validate(f: Flow) {
   try {
@@ -31,11 +33,13 @@ export function validate(f: Flow) {
       const range =
         n.type === "Delay"
           ? [c.milliseconds, 5000]
-          : n.type === "Loop"
-            ? [c.count, 20]
-            : n.type === "Schedule"
-              ? [c.minutes, 1440]
-              : null;
+          : n.type === "Limit"
+            ? [c.count, 500]
+            : n.type === "Loop"
+              ? [c.count, 20]
+              : n.type === "Schedule"
+                ? [c.minutes, 1440]
+                : null;
       if (range) {
         const num = Number(range[0]);
         if (!Number.isInteger(num) || num < 1 || num > Number(range[1]))
@@ -74,7 +78,7 @@ export function Versions({
         setList(
           server
             ? await api(path)
-            : JSON.parse(localStorage.getItem(versionKey(f.id)) || "[]"),
+            : JSON.parse(storage.getItem(versionKey(f.id)) || "[]"),
         );
         setPending(false);
       } catch (e) {
@@ -94,6 +98,8 @@ export function Versions({
         next = list.filter((x) => x.id !== remove.id);
       } else {
         await flush();
+        verifySample(f);
+        inspectData({ name });
         const v = server
           ? await api(path, "POST", { name })
           : {
@@ -104,7 +110,14 @@ export function Versions({
             };
         next = [v, ...list];
       }
-      if (!server) localStorage.setItem(versionKey(f.id), JSON.stringify(next));
+      if (!server) {
+        const raw = storage.getItem(versionKey(f.id)) || "[]";
+        if (raw !== JSON.stringify(list))
+          throw Error(
+            "Versions changed in another tab. Reopen Versions first.",
+          );
+        storage.setItem(versionKey(f.id), JSON.stringify(next));
+      }
       setList(next);
       setName("");
       toast(remove ? "Version removed" : "Version saved");
@@ -156,6 +169,7 @@ export function Versions({
           <small>
             {new Date(v.created).toLocaleString()} · {v.body.nodes.length} nodes
           </small>
+          <Changes before={v.body} after={f} />
           <div className="row">
             <button
               disabled={pending}

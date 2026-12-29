@@ -135,3 +135,173 @@ test("public app mode retains drafts, runs and versions after reload", async ({
   await btn("History").click();
   await expect(page.locator(".run-detail")).toContainText("Successful");
 });
+test("temporary sessions stay separate and clear on reload", async ({
+  page,
+}) => {
+  const url = "http://127.0.0.1:4898/";
+  const btn = (name: string) => page.getByRole("button", { name, exact: true });
+  await page.goto(url);
+  await expect(page.getByText("Browser demo")).toBeVisible();
+  const saved = () => page.evaluate(() => JSON.stringify(localStorage));
+  const original = await saved();
+  await page.goto(url + "?private=1");
+  await expect(
+    page.getByText("Temporary session", { exact: true }),
+  ).toBeVisible();
+  await page.getByLabel("Workflow name").fill("In memory only");
+  await btn("Run workflow").click();
+  await expect(page.getByText("Workflow completed")).toBeVisible();
+  await btn("Settings").click();
+  await expect(page.getByText("Temporary browser session")).toBeVisible();
+  await page.screenshot({ path: "docs/privacy.png" });
+  await page.reload();
+  await expect(page.getByLabel("Workflow name")).toHaveValue("Order routing");
+  await btn("History").click();
+  await expect(page.locator(".run-detail")).toHaveCount(0);
+  expect(await saved()).toBe(original);
+});
+test("credential-like input never reaches saved browser workflows", async ({
+  page,
+}) => {
+  await page.goto("http://127.0.0.1:4898/");
+  await page.getByRole("button", { name: "Input", exact: true }).click();
+  const sample = page.getByLabel("Sample JSON");
+  await sample.fill('{"password":"fictional-example"}');
+  await expect(page.getByText(/Unsaved changes/)).toBeVisible();
+  expect(await page.evaluate(() => JSON.stringify(localStorage))).not.toContain(
+    "fictional-example",
+  );
+  await sample.fill('{"amount":8000}');
+  await expect(page.getByText(/Unsaved changes/)).toHaveCount(0);
+  await page.reload();
+  await page.getByRole("button", { name: "Input", exact: true }).click();
+  await expect(sample).toHaveValue('{"amount":8000}');
+});
+test("backup restores drafts, clearing runs preserves flows and saved versions", async ({
+  page,
+}) => {
+  const btn = (name: string) => page.getByRole("button", { name, exact: true });
+  page.on("dialog", (d) => d.accept());
+  await page.goto("http://127.0.0.1:4898/");
+  await page.getByTitle("Versions").click();
+  await page.getByLabel("Version name").fill("Before cleanup");
+  await btn("Save version").click();
+  await expect(btn("Restore copy")).toBeVisible();
+  await btn("Run workflow").click();
+  await expect(page.getByText("Workflow completed")).toBeVisible();
+  await btn("Settings").click();
+  const dl = page.waitForEvent("download");
+  await btn("Export workflows").click();
+  const file = await (await dl).path();
+  await btn("Clear history").click();
+  await expect(btn("Clear history")).toBeDisabled();
+  await btn("History").click();
+  await expect(page.getByText(/No runs yet/)).toBeVisible();
+  await btn("Editor").click();
+  await page.getByTitle("Versions").click();
+  await expect(page.getByText("Before cleanup")).toBeVisible();
+  await btn("Workflows").click();
+  await page.locator("input[type=file]").setInputFiles(file);
+  await expect(page.getByText("Imported 3 drafts")).toBeVisible();
+  await expect(btn("Order routing")).toHaveCount(2);
+  await btn("Settings").click();
+  await page.setViewportSize({ width: 390, height: 844 });
+  expect(
+    await page.evaluate(() => document.documentElement.scrollWidth),
+  ).toBeLessThanOrEqual(390);
+});
+test("the interactive introduction creates a runnable draft with the selected amount", async ({
+  page,
+}) => {
+  await page.goto("http://127.0.0.1:4898/#welcome");
+  const slider = page.getByRole("slider", { name: "Order value" });
+  await expect(slider).toBeVisible();
+  await page.evaluate(() => document.fonts.ready);
+  await page.screenshot({ path: "docs/welcome.png" });
+  await slider.press("Home");
+  await slider.press("ArrowRight");
+  await expect(page.locator(".picked")).toContainText("Save order");
+  await page.setViewportSize({ width: 390, height: 844 });
+  expect(
+    await page.evaluate(() => document.documentElement.scrollWidth),
+  ).toBeLessThanOrEqual(390);
+  await page.getByRole("button", { name: "Create a draft" }).click();
+  await page.setViewportSize({ width: 1280, height: 720 });
+  await page.getByRole("button", { name: "Test data", exact: true }).click();
+  await expect(page.getByLabel("Amount")).toHaveValue("500");
+  await page.getByRole("button", { name: "Run workflow", exact: true }).click();
+  await expect(page.getByText("Workflow completed")).toBeVisible();
+  await page.getByRole("button", { name: "Records", exact: true }).click();
+  await expect(page.locator(".entry")).toContainText("500");
+});
+test("unreadable demo data stays untouched while the temporary session opens", async ({
+  page,
+}) => {
+  await page.goto("http://127.0.0.1:4898/");
+  await expect(page.getByText("Browser demo")).toBeVisible();
+  await page.evaluate(() => localStorage.setItem("forge-v1", "incomplete"));
+  await page.reload();
+  await page.getByText("Start a temporary session").click();
+  await expect(
+    page.getByText("Temporary session", { exact: true }),
+  ).toBeVisible();
+  expect(await page.evaluate(() => localStorage.getItem("forge-v1"))).toBe(
+    "incomplete",
+  );
+});
+test("compare checkpoints and the two branches of an order run", async ({
+  page,
+}) => {
+  const btn = (name: string) => page.getByRole("button", { name, exact: true });
+  await page.goto("http://127.0.0.1:4898/?private=1");
+  await page.getByTitle("Versions").click();
+  await page.getByLabel("Version name").fill("Initial order");
+  await btn("Save version").click();
+  await expect(btn("Restore copy")).toBeVisible();
+  await page.getByTitle("Close versions").click();
+  await btn("Run workflow").click();
+  await expect(page.getByText("Workflow completed")).toBeVisible();
+  if (!(await btn("₹8,000").isVisible())) await btn("Test data").click();
+  await btn("₹8,000").click();
+  await page.getByTitle("Versions").click();
+  await page.getByText("Compare with draft").click();
+  await expect(page.getByText("Edited test input")).toBeVisible();
+  await page.getByTitle("Close versions").click();
+  await btn("Run workflow").click();
+  await expect(page.getByText("Workflow completed")).toBeVisible();
+  await btn("History").click();
+  await expect(page.locator(".run-detail")).toHaveCount(2);
+  await page.locator(".run-detail>summary").first().click();
+  await btn("Compare previous").click();
+  await expect(page.locator(".compare-run")).toContainText(
+    "Branch yes → Branch no",
+  );
+  await expect(page.locator(".compare-run")).toContainText(
+    "Skipped → Successful",
+  );
+  await page.screenshot({ path: "docs/history.png", fullPage: true });
+  await btn("Restore as copy").click();
+  await expect(page.getByLabel("Amount")).toHaveValue("8000");
+});
+test("an older tab warns before overwriting a newer saved draft", async ({
+  page,
+  context,
+}) => {
+  const url = "http://127.0.0.1:4898/";
+  await page.goto(url);
+  await expect(page.getByText("Browser demo")).toBeVisible();
+  const other = await context.newPage();
+  await other.goto(url);
+  await expect(other.getByText("Browser demo")).toBeVisible();
+  await page.getByLabel("Workflow name").fill("Newer draft");
+  await expect
+    .poll(() => page.evaluate(() => localStorage.getItem("forge-v1")))
+    .toContain("Newer draft");
+  await other.getByLabel("Workflow name").fill("Stale tab");
+  await expect(other.getByRole("alert")).toContainText(
+    "Another tab saved changes",
+  );
+  await other.close();
+  await page.reload();
+  await expect(page.getByLabel("Workflow name")).toHaveValue("Newer draft");
+});

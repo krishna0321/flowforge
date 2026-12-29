@@ -159,7 +159,24 @@ function Card({ id, type, data, selected }: NodeProps) {
 }
 export const nodeTypes = Object.fromEntries(types.map((t) => [t, Card]));
 export const pretty = (v: unknown) => JSON.stringify(v, null, 2);
+import { inspectData, safeError } from "./privacy";
 export function download(f: unknown, filename = "workflow.json") {
+  try {
+    inspectData(f);
+  } catch (e) {
+    alert(safeError(e));
+    return;
+  }
+  if (
+    filename === "workflows.json" &&
+    Array.isArray(f) &&
+    (f.length > 100 || new Blob([pretty(f)]).size > 950000)
+  ) {
+    alert(
+      "This backup is too large. Export individual definitions from Workflows.",
+    );
+    return;
+  }
   const a = document.createElement("a");
   a.href = URL.createObjectURL(
     new Blob([pretty(f)], { type: "application/json" }),

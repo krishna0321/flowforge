@@ -1,4 +1,4 @@
-import { useState, useEffect, useRef } from "react";
+import { Component, useState, useEffect, useRef } from "react";
 import { createRoot } from "react-dom/client";
 import {
   Workflow,
@@ -25,18 +25,18 @@ import "@xyflow/react/dist/style.css";
 import "./style.css";
 import { Metrics, Results, RuleBuilder } from "./Workspace";
 import "./polish.css";
+import { RunReview } from "./Review";
+import { Welcome } from "./Welcome";
+import { Security } from "./Security";
+import { storage, temporary, verifySample } from "./store";
+import { safeError } from "./privacy";
 import { versionKey } from "./StudioTools";
-import {
-  ChevronsUpDown,
-  FileJson,
-  CalendarClock,
-  History as VersionIcon,
-} from "lucide-react";
+import { ChevronsUpDown, CalendarClock } from "lucide-react";
 
 import { Editor } from "./Editor";
 import { templates, template, example } from "./templates";
-import { services, schema, type Flow, type Run } from "./engine";
-import { Icon, download, pretty, nameOf } from "./ui";
+import { importBatch, services, schema, type Flow, type Run } from "./engine";
+import { Icon, download, nameOf } from "./ui";
 import {
   demo,
   server,
@@ -145,7 +145,9 @@ function Account({ done }: { done: (email: string) => void }) {
   );
 }
 function App() {
-  const [email, login] = useState(server ? "" : "Browser demo"),
+  const [email, login] = useState(
+      server ? "" : temporary ? "Temporary session" : "Browser demo",
+    ),
     [ready, setReady] = useState(!server);
   const [initial] = useState(() =>
       server ? { flows: [], runs: [] } : (local() ?? demo()),
@@ -153,11 +155,10 @@ function App() {
     [flows, setFlows] = useState<Flow[]>(initial.flows),
     [runs, setRuns] = useState<Run[]>(initial.runs);
   const [switcher, switchFlows] = useState(false);
-  const quota = useRef(false);
+  const saveFailure = useRef("");
 
   const [current, choose] = useState(
-      (!server && localStorage.getItem("forge-current")) ||
-        initial.flows[0]?.id,
+      (!server && storage.getItem("forge-current")) || initial.flows[0]?.id,
     ),
     [page, go] = useState(location.hash === "#welcome" ? "Welcome" : "Editor"),
     [msg, tell] = useState(""),
@@ -177,7 +178,12 @@ function App() {
     ctrl = useRef(new AbortController());
   const f = flows.find((w) => w.id === current) ?? flows[0];
   useEffect(() => {
-    if (!server && f) localStorage.setItem("forge-current", f.id);
+    if (!server && f)
+      try {
+        storage.setItem("forge-current", f.id);
+      } catch {
+        toast("Could not remember this workflow.");
+      }
   }, [f?.id]);
   function toast(s: string) {
     tell(s);
@@ -203,11 +209,14 @@ function App() {
     if (!server)
       try {
         persist({ flows, runs });
-        quota.current = false;
-      } catch {
-        quota.current = true;
-        status("Storage full");
-        toast("Storage full. Export your work before leaving.");
+        saveFailure.current = "";
+      } catch (e) {
+        saveFailure.current =
+          e instanceof DOMException
+            ? "Browser storage unavailable. Export before leaving."
+            : safeError(e);
+        status("Unsaved");
+        if (!pending.current) toast(saveFailure.current);
       }
   }, [flows, runs]);
   function flush() {
@@ -218,8 +227,8 @@ function App() {
         .catch(() => {})
         .then(async () => {
           try {
-            if (quota.current)
-              throw Error("Browser storage full. Export this workflow.");
+            if (saveFailure.current) throw Error(saveFailure.current);
+            verifySample(draft);
             schema.parse(draft);
             if (server) await api("flows/" + draft.id, "PUT", draft);
             if (!pending.current) {
@@ -240,7 +249,7 @@ function App() {
   }, [flows]);
   useEffect(() => {
     const warn = (e: BeforeUnloadEvent) => {
-      if ((server || quota.current) && saved !== "Saved") {
+      if ((server || saveFailure.current) && saved !== "Saved") {
         e.preventDefault();
         e.returnValue = true;
       }
@@ -269,7 +278,7 @@ function App() {
       search("");
       setFilter("All");
     } catch (e) {
-      toast(String(e));
+      toast(safeError(e));
     }
   }
   async function add(v: Flow) {
@@ -284,7 +293,7 @@ function App() {
       switchFlows(false);
       guide(false);
     } catch (e) {
-      toast(String(e));
+      toast(safeError(e));
     }
   }
   async function run() {
@@ -300,7 +309,7 @@ function App() {
         r.status === "Successful" ? "Workflow completed" : r.error || r.status,
       );
     } catch (e) {
-      toast(String(e));
+      toast(safeError(e));
     } finally {
       setBusy(false);
     }
@@ -317,7 +326,9 @@ function App() {
 
   const filtered = runs.filter(
     (r) =>
-      (r.flow.name + r.id).toLowerCase().includes(q.toLowerCase()) &&
+      (r.flow.name + " " + r.id + " " + r.steps.map((s) => s.label).join(" "))
+        .toLowerCase()
+        .includes(q.toLowerCase()) &&
       (filter === "All" || r.status === filter),
   );
   const history = (list: Run[]) => (
@@ -330,45 +341,26 @@ function App() {
         </p>
       )}
       {list.map((r) => (
-        <details key={r.id} className="run-detail">
-          <summary>
-            <VersionIcon /> {r.flow.name} ·{" "}
-            <b className={r.status}>{r.status}</b> ·{" "}
-            {new Date(r.start).toLocaleString()} · {r.steps.length} steps
-          </summary>
-          <div className="row">
-            <small>{r.id}</small>
-            <button onClick={() => download(r, "run.json")}>
-              <FileJson />
-              Export run
-            </button>
-          </div>
-          <pre>{pretty(r.error || r.input)}</pre>
-          {r.steps.map((s) => (
-            <details key={s.id}>
-              <summary>
-                {s.label} · {s.status} · {s.ms} ms
-              </summary>
-              <pre>{pretty(s)}</pre>
-            </details>
-          ))}
-          <button
-            onClick={() => add({ ...r.flow, name: r.flow.name + " snapshot" })}
-          >
-            Restore as copy
-          </button>
-          {server && r.status === "Failed" && (
-            <button
-              onClick={() =>
-                api("runs/" + r.id + "/retry", "POST", {})
-                  .then(refresh)
-                  .catch((e) => toast(String(e)))
-              }
-            >
-              Retry
-            </button>
+        <RunReview
+          key={r.id}
+          r={r}
+          previous={runs.find(
+            (x) =>
+              x.flow.id === r.flow.id &&
+              x.start < r.start &&
+              ["Successful", "Failed", "Cancelled"].includes(x.status),
           )}
-        </details>
+          restore={add}
+          retry={
+            server
+              ? () => {
+                  void api("runs/" + r.id + "/retry", "POST", {})
+                    .then(refresh)
+                    .catch((e) => toast(safeError(e)));
+                }
+              : undefined
+          }
+        />
       ))}
     </div>
   );
@@ -425,7 +417,13 @@ function App() {
               <Plus />
               New
             </button>
-            <small>{email}</small>
+            <button
+              className="account"
+              title="Privacy and settings"
+              onClick={() => nav("Settings")}
+            >
+              <small>{email}</small>
+            </button>
             {switcher && (
               <div className="menu flow-menu">
                 <h4>Switch workflow</h4>
@@ -443,17 +441,34 @@ function App() {
               </div>
             )}
           </div>
+          {saved === "Unsaved" && (
+            <div className="unsaved" role="alert">
+              <span>
+                Unsaved changes.{" "}
+                {saveFailure.current ||
+                  "Check the workflow and try saving again."}
+              </span>
+              <button onClick={() => download(f)}>Export draft</button>
+            </div>
+          )}
           {view === "Editor" ? (
             <Editor
               key={f.id}
               flush={flush}
               restore={add}
-              {...{ f, change, run, busy, saved, toast }}
+              {...{
+                f,
+                change,
+                run,
+                busy,
+                saved: temporary && saved === "Saved" ? "In memory" : saved,
+                toast,
+              }}
               result={live?.flow.id === f.id ? live : undefined}
               save={() => {
                 pending.current = f;
                 flush()
-                  .then(() => toast("Saved"))
+                  .then(() => toast(temporary ? "Saved in memory" : "Saved"))
                   .catch((e) => toast(String(e)));
               }}
               stop={() => ctrl.current.abort()}
@@ -461,39 +476,18 @@ function App() {
           ) : (
             <main>
               <article>
-                <h2>
-                  {view === "Welcome"
-                    ? "Build a workflow, one step at a time."
-                    : view}
-                  {["Dashboard", "Workflows"].includes(view) && (
-                    <button className="primary" onClick={fresh}>
-                      <Plus />
-                      New workflow
-                    </button>
-                  )}
-                </h2>
-                {view === "Welcome" && (
-                  <>
-                    <p>
-                      Connect a trigger to decisions and actions. Inspect the
-                      data at every step.
-                    </p>
-                    <div className="row">
-                      <button className="primary" onClick={() => nav("Editor")}>
-                        <Play />
-                        {server ? "Open studio" : "Try demo"}
+                {view === "Welcome" ? (
+                  <Welcome open={add} nav={nav} />
+                ) : (
+                  <h2>
+                    {view}
+                    {["Dashboard", "Workflows"].includes(view) && (
+                      <button className="primary" onClick={fresh}>
+                        <Plus />
+                        New workflow
                       </button>
-                      <button onClick={() => nav("Templates")}>
-                        Browse templates
-                      </button>
-                    </div>
-                    <h3>Features</h3>
-                    <p>
-                      Visual branching, structured data, read-only API requests
-                      and replayable snapshots. Open Guide for shortcuts and
-                      privacy.
-                    </p>
-                  </>
+                    )}
+                  </h2>
                 )}
                 {view === "Dashboard" && (
                   <>
@@ -553,11 +547,39 @@ function App() {
                           e.target.value = "";
                           if (upload)
                             try {
-                              if (upload.size > 90000)
-                                throw Error("90 KB maximum");
-                              await add(JSON.parse(await upload.text()));
+                              if (upload.size > 950000)
+                                throw Error("Maximum backup size is 950 KB");
+                              const value = JSON.parse(await upload.text());
+                              if (Array.isArray(value)) {
+                                await flush();
+                                const drafts = importBatch(value);
+                                if (
+                                  !confirm(
+                                    "Import " +
+                                      drafts.length +
+                                      " workflows as new inactive copies?",
+                                  )
+                                )
+                                  return;
+                                const created: Flow[] = server
+                                  ? await api("import", "POST", {
+                                      flows: drafts,
+                                    })
+                                  : drafts;
+                                const next = [...created, ...flows];
+                                if (!server) persist({ flows: next, runs });
+                                setFlows(next);
+                                search("");
+                                setFilter("All");
+                                skip(0);
+                                toast("Imported " + created.length + " drafts");
+                              } else {
+                                if (upload.size > 90000)
+                                  throw Error("90 KB maximum per flow");
+                                await add(value);
+                              }
                             } catch (e) {
-                              toast(String(e));
+                              toast(safeError(e));
                             }
                         }}
                       />
@@ -603,7 +625,7 @@ function App() {
                                   confirm(
                                     "Delete " +
                                       w.name +
-                                      "? History is retained.",
+                                      " and its saved versions? Run history is retained.",
                                   )
                                 )
                                   try {
@@ -611,13 +633,13 @@ function App() {
                                     if (server)
                                       await api("flows/" + w.id, "DELETE");
                                     if (!server)
-                                      localStorage.removeItem(versionKey(w.id));
+                                      storage.removeItem(versionKey(w.id));
                                     setFlows((fs) =>
                                       fs.filter((a) => a.id !== w.id),
                                     );
                                     skip(0);
                                   } catch (e) {
-                                    toast(String(e));
+                                    toast(safeError(e));
                                   }
                               }}
                             >
@@ -711,7 +733,7 @@ function App() {
                         <Search />
                         <input
                           value={q}
-                          placeholder="Find a workflow or run ID"
+                          placeholder="Workflow, step or run ID"
                           onChange={(e) => search(e.target.value)}
                         />
                       </label>
@@ -786,6 +808,54 @@ function App() {
                 )}
                 {["Guide", "Settings"].includes(view) && (
                   <>
+                    {view === "Settings" && (
+                      <Security flows={flows} toast={toast} />
+                    )}
+                    {view === "Settings" && (
+                      <section className="card retention">
+                        <div>
+                          <b>Run history</b>
+                          <p>
+                            {server
+                              ? "Clear all completed runs for this account, including older pages. This also removes their webhook retry identifiers."
+                              : "Keep up to 12 recent runs in this workspace."}{" "}
+                            Clearing removes related records and inbox items.
+                            Workflows and versions stay available.
+                          </p>
+                        </div>
+                        <button
+                          disabled={busy || !runs.length}
+                          className="outline"
+                          onClick={async () => {
+                            if (
+                              !confirm(
+                                "Permanently clear completed runs, records and inbox items in this workspace?",
+                              )
+                            )
+                              return;
+                            try {
+                              await flush();
+                              if (server) {
+                                await api("history", "DELETE", {
+                                  confirm: "clear-completed",
+                                });
+                                await refresh();
+                              } else {
+                                persist({ flows, runs: [] });
+                                setRuns([]);
+                              }
+                              setLive(undefined);
+                              toast("Completed runs cleared");
+                            } catch (e) {
+                              toast(safeError(e));
+                            }
+                          }}
+                        >
+                          <Trash2 />
+                          Clear history
+                        </button>
+                      </section>
+                    )}
                     <h3>Workspace</h3>
                     {view === "Settings" && (
                       <div className="card">
@@ -822,7 +892,7 @@ function App() {
                     <p>
                       {server
                         ? "Local SQLite · " + email
-                        : "Browser demo · fictional examples · latest 12 runs retained in this browser."}
+                        : "Browser demo · fictional examples · up to 12 recent runs."}
                     </p>
                     {server ? (
                       <button
@@ -840,14 +910,14 @@ function App() {
                         onClick={() => {
                           if (
                             confirm(
-                              "Erase demo changes and history on this browser?",
+                              "Erase changes, versions and history for this demo workspace?",
                             )
                           ) {
                             flows.forEach((w) =>
-                              localStorage.removeItem(versionKey(w.id)),
+                              storage.removeItem(versionKey(w.id)),
                             );
-                            localStorage.removeItem("forge-current");
-                            localStorage.removeItem(key);
+                            storage.removeItem("forge-current");
+                            storage.removeItem(key);
                             location.reload();
                           }
                         }}
@@ -901,4 +971,33 @@ function App() {
     </>
   );
 }
-createRoot(document.getElementById("root")!).render(<App />);
+class WorkspaceGuard extends Component {
+  state = { failed: false };
+  static getDerivedStateFromError() {
+    return { failed: true };
+  }
+  render() {
+    if (!this.state.failed) return <App />;
+    return (
+      <main>
+        <section className="auth card">
+          <h2>Workspace unavailable</h2>
+          <p>
+            Reload to try again. If this continues, check the saved data before
+            making more changes.
+          </p>
+          <button className="primary" onClick={() => location.reload()}>
+            Reload workspace
+          </button>
+          {!server && !temporary && (
+            <p>
+              <a href="/?private=1">Start a temporary session</a> to keep
+              working separately.
+            </p>
+          )}
+        </section>
+      </main>
+    );
+  }
+}
+createRoot(document.getElementById("root")!).render(<WorkspaceGuard />);

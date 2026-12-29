@@ -210,7 +210,7 @@ export function Metrics({ runs, flows }: { runs: Run[]; flows: Flow[] }) {
             {server
               ? flows.filter((w) => w.active).length + " active workflows"
               : "Browser demo"}{" "}
-            · {runs.length} retained runs
+            · {runs.length} retained {runs.length === 1 ? "run" : "runs"}
           </small>
         </div>
         <div className="chart">

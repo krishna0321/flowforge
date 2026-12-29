@@ -1,7 +1,7 @@
 {
   "name": "flowforge",
-  "version": "0.2.0",
-  "description": "",
+  "version": "0.3.0",
+  "description": "Build, test and inspect visual workflows in the browser or with a local SQLite worker.",
   "scripts": {
     "test": "node --test tests/*.test.ts",
     "build": "tsc && vite build",
@@ -9,27 +9,34 @@
     "lint": "oxlint src server tests && prettier --check src server tests",
     "e2e": "playwright test tests/studio.spec.ts --workers=1"
   },
-  "keywords": [],
-  "author": "",
+  "keywords": [
+    "workflow-automation",
+    "react",
+    "typescript",
+    "sqlite",
+    "react-flow"
+  ],
+  "author": "Krishna Pathak",
   "type": "module",
   "dependencies": {
     "@fontsource-variable/inter": "^6.0.1",
+    "@xyflow/react": "^12.12.1",
+    "lucide-react": "^1.96.0",
+    "papaparse": "^5.7.2",
+    "react": "^19.3.1",
+    "react-dom": "^19.3.1",
+    "zod": "^4.6.7"
+  },
+  "devDependencies": {
+    "oxlint": "^1.100.0",
     "@playwright/test": "^1.66.1",
     "@types/node": "^26.6.12",
     "@types/papaparse": "^5.5.3",
     "@types/react": "^19.3.4",
     "@types/react-dom": "^19.3.0",
-    "@xyflow/react": "^12.12.1",
-    "lucide-react": "^1.96.0",
-    "papaparse": "^5.7.2",
     "prettier": "^3.10.3",
-    "react": "^19.3.1",
-    "react-dom": "^19.3.1",
     "typescript": "^7.1.2",
-    "vite": "^8.4.6",
-    "zod": "^4.6.7"
+    "vite": "^8.4.6"
   },
-  "devDependencies": {
-    "oxlint": "^1.100.0"
-  }
+  "private": true
 }
