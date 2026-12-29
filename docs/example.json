@@ -1,5 +1,5 @@
 {
-  "id": "bde06f92-97e5-465e-9248-08ff0c637c3b",
+  "id": "6a8e0769-c2d5-46c0-b0e6-70547c981314",
   "name": "Order routing",
   "nodes": [
     {
@@ -10,7 +10,7 @@
         "y": 0
       },
       "data": {
-        "label": "Order received",
+        "label": "New order",
         "config": {}
       }
     },
@@ -75,36 +75,36 @@
     {
       "source": "step1",
       "target": "step2",
-      "id": "eb778066-59bf-40c0-a185-afcc5f4284f4",
+      "id": "55cebcef-f4c4-4ec3-8412-6a895177ece7",
       "sourceHandle": "out"
     },
     {
       "source": "step2",
       "target": "step3",
-      "id": "6f25b50b-6bd6-4668-b09d-3aecc1f79de9",
+      "id": "72bc93d0-ff79-4788-8021-48d614b4eefe",
       "sourceHandle": "yes"
     },
     {
       "source": "step3",
       "target": "step5",
-      "id": "09482b53-8507-4a2c-9dcf-2bcf81d5766e",
+      "id": "c8788d0f-4503-4d30-a07e-178f2166658b",
       "sourceHandle": "out"
     },
     {
       "source": "step2",
       "target": "step4",
-      "id": "aa767ffa-be91-46f4-9f82-23ed51cf705b",
+      "id": "64ceb0c7-8081-4992-97df-0931f7454551",
       "sourceHandle": "no"
     },
     {
       "source": "step4",
       "target": "step5",
-      "id": "49c8b150-1e3c-4b05-b49b-1aa4f8f9e935",
+      "id": "721099c7-3808-4288-b088-ef4d82b9dd7d",
       "sourceHandle": "out"
     }
   ],
   "sample": "{\n  \"name\": \"Aria Shah\",\n  \"amount\": 14500\n}",
   "active": false,
   "favorite": false,
-  "updated": 1798528757054
+  "updated": 1798538899534
 }
