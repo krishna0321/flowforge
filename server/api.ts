@@ -388,6 +388,45 @@ createServer(async (req, res) => {
     ).get(id, owner);
     requireOk(row);
     const data = JSON.parse(String(row.body));
+    if (group === "flows" && op === "versions") {
+      if (method === "GET")
+        return send(
+          sql(
+            "SELECT id,name,created,body FROM versions WHERE flow=? ORDER BY created DESC",
+          )
+            .all(id)
+            .map((v) => ({ ...v, body: JSON.parse(String(v.body)) })),
+        );
+      if (post) {
+        const name = z.string().trim().min(1).max(60).parse(b.name);
+        requireOk(
+          Number(
+            sql("SELECT count(*) AS n FROM versions WHERE flow=?").get(id)?.n,
+          ) < 20,
+          "Remove a version first",
+          409,
+        );
+        const v = { id: uid(), name, created: Date.now(), body: data };
+        sql("INSERT INTO versions VALUES(?,?,?,?,?)").run(
+          v.id,
+          id,
+          name,
+          v.created,
+          JSON.stringify(data),
+        );
+        return send(v, 201);
+      }
+      if (method === "DELETE") {
+        requireOk(
+          sql("DELETE FROM versions WHERE flow=? AND id=?").run(
+            id,
+            z.string().parse(b.id),
+          ).changes,
+        );
+        return send({ ok: true });
+      }
+      requireOk(false);
+    }
     if (method === "GET") return send(op === "logs" ? data.steps : data);
     if (group === "flows") {
       if (method === "DELETE") {

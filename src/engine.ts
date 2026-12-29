@@ -26,10 +26,10 @@ export const library = {
   Date: { field: "date" },
   Math: { field: "amount", operation: "multiply", value: "2" },
   CSV: { field: "raw" },
-  Sort:{field:'amount',direction:'descending'},
-  Unique:{field:'name'},
-  Aggregate:{field:'amount',metric:'sum'},
-  Limit:{count:'5'},
+  Sort: { field: "amount", direction: "descending" },
+  Unique: { field: "name" },
+  Aggregate: { field: "amount", metric: "sum" },
+  Limit: { count: "5" },
   HTTP: { service: "Weather" },
   Record: { table: "orders" },
   Notify: { message: "New order for {{trigger.name}}" },
@@ -40,8 +40,8 @@ export type Kind = keyof typeof library;
 export const types = Object.keys(library) as Kind[];
 export const triggers = types.slice(0, 4);
 export const options: Record<string, string[]> = {
-  direction:['ascending','descending'],
-  metric:['sum','average','minimum','maximum','count'],
+  direction: ["ascending", "descending"],
+  metric: ["sum", "average", "minimum", "maximum", "count"],
   operator: [">", "<", "=", "!=", "contains"],
   format: ["uppercase", "lowercase", "trim"],
   operation: ["multiply", "add", "subtract", "divide"],
@@ -415,24 +415,64 @@ export async function action(
     case "Unique":
     case "Aggregate":
     case "Limit": {
-      check(Array.isArray(input)&&input.length<=500,'Expected up to 500 rows')
-      if(n.type==='Limit'){output=input.slice(0,integer(c.count,500));break}
-      if(n.type==='Aggregate'&&c.metric==='count'){output={count:input.length};break}
-      const values=input.map(row=>{const value=read(row,c.field)
-      check(typeof value==='string'||typeof value==='number','Missing or invalid '+c.field);return value})
-      if(n.type==='Unique'){
-        const seen=new Set()
-        output=input.filter((_,i)=>{if(seen.has(values[i]))return false;seen.add(values[i]);return true})
-      }else if(n.type==='Sort'){
-        const direction=c.direction==='ascending'?1:-1
-        output=input.map((row,i)=>({row,key:String(values[i])})).sort((a,b)=>direction*a.key.localeCompare(b.key,'en',{numeric:true})).map(({row})=>row)
-        if(values.every(x=>String(x).trim()&&Number.isFinite(Number(x))))output=input.map((row,i)=>({row,key:Number(values[i])})).sort((a,b)=>direction*(a.key-b.key)).map(({row})=>row)
-      }else{
-        check(values.length>0,'No rows to summarize')
-        const numbers=values.map(num),sum=numbers.reduce((a,b)=>a+b,0)
-        output={[c.metric]:num(c.metric==='average'?sum/numbers.length:c.metric==='minimum'?Math.min(...numbers):c.metric==='maximum'?Math.max(...numbers):sum)}
+      check(
+        Array.isArray(input) && input.length <= 500,
+        "Expected up to 500 rows",
+      );
+      if (n.type === "Limit") {
+        output = input.slice(0, integer(c.count, 500));
+        break;
       }
-      break
+      if (n.type === "Aggregate" && c.metric === "count") {
+        output = { count: input.length };
+        break;
+      }
+      const values = input.map((row) => {
+        const value = read(row, c.field);
+        check(
+          typeof value === "string" || typeof value === "number",
+          "Missing or invalid " + c.field,
+        );
+        return value;
+      });
+      if (n.type === "Unique") {
+        const seen = new Set();
+        output = input.filter((_, i) => {
+          if (seen.has(values[i])) return false;
+          seen.add(values[i]);
+          return true;
+        });
+      } else if (n.type === "Sort") {
+        const direction = c.direction === "ascending" ? 1 : -1;
+        output = input
+          .map((row, i) => ({ row, key: String(values[i]) }))
+          .sort(
+            (a, b) =>
+              direction * a.key.localeCompare(b.key, "en", { numeric: true }),
+          )
+          .map(({ row }) => row);
+        if (values.every((x) => String(x).trim() && Number.isFinite(Number(x))))
+          output = input
+            .map((row, i) => ({ row, key: Number(values[i]) }))
+            .sort((a, b) => direction * (a.key - b.key))
+            .map(({ row }) => row);
+      } else {
+        check(values.length > 0, "No rows to summarize");
+        const numbers = values.map(num),
+          sum = numbers.reduce((a, b) => a + b, 0);
+        output = {
+          [c.metric]: num(
+            c.metric === "average"
+              ? sum / numbers.length
+              : c.metric === "minimum"
+                ? Math.min(...numbers)
+                : c.metric === "maximum"
+                  ? Math.max(...numbers)
+                  : sum,
+          ),
+        };
+      }
+      break;
     }
     case "HTTP":
       output = await request(c.service, signal);

@@ -14,7 +14,11 @@ import { route, templates, example, template } from "../src/templates.ts";
 const signal = new AbortController().signal;
 for (const type of types.filter((t) => !["HTTP", "Note"].includes(t)))
   test("contract " + type, async () => {
-    const input = ["Sort","Unique","Aggregate","Limit"].includes(type)?[example]:type === "CSV" ? { raw: "name,amount\na,2" } : example;
+    const input = ["Sort", "Unique", "Aggregate", "Limit"].includes(type)
+      ? [example]
+      : type === "CSV"
+        ? { raw: "name,amount\na,2" }
+        : example;
     const result = await action(
       block(type, 0, 0, type, type === "Delay" ? { milliseconds: "1" } : {}),
       input,
@@ -83,13 +87,20 @@ test("bounded loop", async () => {
   assert.equal((await execute(job(f, {}))).status, "Failed");
 });
 
-test('row operations preserve inputs and handle decimal numbers',async()=>{
- const rows=[{name:'A',amount:'12.50'},{name:'B',amount:'12.6'},{name:'A',amount:2}]
- const call=(type:'Sort'|'Unique'|'Aggregate'|'Limit',c:Record<string,string>={})=>action(block(type,0,0,type,c),rows,{},signal)
- assert.deepEqual((await call('Sort')).output,[rows[1],rows[0],rows[2]])
- assert.deepEqual((await call('Unique')).output,rows.slice(0,2))
- assert.deepEqual((await call('Aggregate')).output,{sum:27.1})
- assert.deepEqual((await call('Limit',{count:'1'})).output,[rows[0]])
- await assert.rejects(call('Limit',{count:'999'}))
- await assert.rejects(call('Sort',{field:'missing'}))
-})
+test("row operations preserve inputs and handle decimal numbers", async () => {
+  const rows = [
+    { name: "A", amount: "12.50" },
+    { name: "B", amount: "12.6" },
+    { name: "A", amount: 2 },
+  ];
+  const call = (
+    type: "Sort" | "Unique" | "Aggregate" | "Limit",
+    c: Record<string, string> = {},
+  ) => action(block(type, 0, 0, type, c), rows, {}, signal);
+  assert.deepEqual((await call("Sort")).output, [rows[1], rows[0], rows[2]]);
+  assert.deepEqual((await call("Unique")).output, rows.slice(0, 2));
+  assert.deepEqual((await call("Aggregate")).output, { sum: 27.1 });
+  assert.deepEqual((await call("Limit", { count: "1" })).output, [rows[0]]);
+  await assert.rejects(call("Limit", { count: "999" }));
+  await assert.rejects(call("Sort", { field: "missing" }));
+});

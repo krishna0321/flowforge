@@ -13,7 +13,9 @@ import {
   Undo2,
   Redo2,
   Play,
-  PanelLeft,
+  Plus,
+  History,
+  SlidersHorizontal,
   ChevronDown,
   Search,
   Ellipsis,
@@ -48,7 +50,10 @@ import {
 } from "./engine";
 import { Icon, nameOf, nodeTypes, pretty, download } from "./ui";
 import { api, server } from "./store";
+import { TestPanel, Versions } from "./StudioTools";
 type Props = {
+  restore: (f: Flow) => void;
+  flush: () => Promise<void>;
   f: Flow;
   change: (f: Flow) => void;
   run: () => void;
@@ -67,6 +72,8 @@ export function Editor(p: Props) {
   );
 }
 function Canvas({
+  restore,
+  flush,
   f,
   change,
   run,
@@ -88,7 +95,9 @@ function Canvas({
   const inverse = ({ x, y }: { x: number; y: number }) =>
     vertical ? { x: y / 0.56, y: x } : { x, y };
   const rf = useReactFlow(),
-    [lib, setLib] = useState(innerWidth > 850),
+    [lib, setLib] = useState(f.nodes.length <= 1 && innerWidth > 850),
+    [showTest, show] = useState(innerWidth >= 1150 && f.nodes.length > 1),
+    [versions, setVersions] = useState(false),
     [q, search] = useState(""),
     [tab, setTab] = useState(""),
     [menu, setMenu] = useState(false),
@@ -101,6 +110,7 @@ function Canvas({
   const undo = useRef<Flow[]>([]),
     redo = useRef<Flow[]>([]),
     clip = useRef<Block[]>([]),
+    copiedEdges = useRef<Flow["edges"]>([]),
     drag = useRef<Flow | null>(null),
     area = useRef<HTMLDivElement>(null);
   const node =
@@ -127,7 +137,7 @@ function Canvas({
   }
   function fit() {
     setTimeout(
-      () => rf.fitView({ padding: 0.16, maxZoom: 1.15, duration: 240 }),
+      () => rf.fitView({ padding: 0.105, maxZoom: 1.15, duration: 240 }),
       100,
     );
   }
@@ -147,6 +157,8 @@ function Canvas({
       )
         pos.y += 105;
     const point = inverse({ x: pos.x - 90, y: pos.y - 35 });
+    if (f.nodes.length >= 40)
+      return toast("A workflow can have up to 40 nodes.");
     const b = block(type, point.x, point.y, nameOf(type));
     edit({ nodes: [...f.nodes, b] });
     select([b.id]);
@@ -167,6 +179,9 @@ function Canvas({
     selectLinks([]);
   }
   function copy() {
+    copiedEdges.current = f.edges.filter(
+      (e) => selected.includes(e.source) && selected.includes(e.target),
+    );
     clip.current = f.nodes.filter((n) => selected.includes(n.id));
   }
   function paste() {
@@ -176,7 +191,18 @@ function Canvas({
       position: { x: n.position.x + 35, y: n.position.y + 98 },
     }));
     if (copies.length) {
-      edit({ nodes: f.nodes.concat(copies) });
+      const ids = new Map(clip.current.map((n, i) => [n.id, copies[i].id]));
+      edit({
+        nodes: f.nodes.concat(copies),
+        edges: f.edges.concat(
+          copiedEdges.current.map((e) => ({
+            ...e,
+            id: uid(),
+            source: ids.get(e.source)!,
+            target: ids.get(e.target)!,
+          })),
+        ),
+      });
       select(copies.map((n) => n.id));
     }
   }
@@ -232,15 +258,25 @@ function Canvas({
   }, [node?.id]);
   useEffect(() => {
     fit();
-  }, [tab, lib, vertical]);
+  }, [tab, lib, vertical, showTest, versions, !!node]);
   useEffect(() => {
-    if (busy) setTab("Run log");
-  }, [busy]);
+    if (busy || result) {
+      setTab("Run log");
+      if (innerWidth < 1150) {
+        show(false);
+        select([]);
+        setLib(false);
+        setVersions(false);
+      }
+    }
+  }, [busy, result?.id]);
   useEffect(() => {
     const keys = (e: KeyboardEvent) => {
       if ((e.target as HTMLElement).matches("input,textarea,select")) return;
       if (e.key === "Escape") {
         select([]);
+        setVersions(false);
+        show(false);
         setMenu(false);
         setTab("");
       }
@@ -280,12 +316,16 @@ function Canvas({
       <header>
         <button
           title="Node library"
+          className="add-node"
           onClick={() => {
             setLib(!lib);
+            setVersions(false);
+            if (!lib) show(false);
             if (innerWidth < 1100) select([]);
           }}
         >
-          <PanelLeft />
+          <Plus />
+          <span className="wide">Add node</span>
         </button>
         <input
           className="title"
@@ -329,6 +369,17 @@ function Canvas({
             {f.active ? "Active" : "Draft"}
           </button>
         )}
+        <button
+          title="Versions"
+          className={versions ? "on" : ""}
+          onClick={() => {
+            setVersions(!versions);
+            select([]);
+            setLib(false);
+          }}
+        >
+          <History />
+        </button>
         <button className="primary" onClick={busy ? stop : run}>
           {busy ? <Square /> : <Play fill="currentColor" />}
           {busy ? "Stop" : "Run"}
@@ -391,7 +442,7 @@ function Canvas({
             {["Triggers", "Logic", "Data", "Actions", "Canvas"].map(
               (group, i) => {
                 const list = types
-                  .slice([0, 4, 10, 17, 21][i], [4, 10, 17, 21, 22][i])
+                  .slice([0, 4, 10, 21, 25][i], [4, 10, 21, 25, 26][i])
                   .filter((t) =>
                     (nameOf(t) + t).toLowerCase().includes(q.toLowerCase()),
                   );
@@ -432,11 +483,23 @@ function Canvas({
                 <Workflow />
                 Arrange
               </button>
+              <button
+                className={showTest && !node && !versions ? "on" : ""}
+                onClick={() => {
+                  select([]);
+                  setVersions(false);
+                  setLib(false);
+                  show(node || versions ? true : !showTest);
+                }}
+              >
+                <SlidersHorizontal />
+                Test data
+              </button>
             </div>
             <ReactFlow
               nodeTypes={nodeTypes}
               fitView
-              fitViewOptions={{ padding: 0.16, maxZoom: 1.12 }}
+              fitViewOptions={{ padding: 0.105, maxZoom: 1.12 }}
               minZoom={0.12}
               deleteKeyCode={null}
               nodes={f.nodes.map((n) => ({
@@ -462,7 +525,11 @@ function Canvas({
                       ? "#eb553b"
                       : live
                         ? "#10a47b"
-                        : "#8399cb",
+                        : e.sourceHandle === "yes"
+                          ? "#1ea78a"
+                          : e.sourceHandle === "no"
+                            ? "#d89747"
+                            : "#91a3b2",
                     strokeWidth: 2,
                   },
                 };
@@ -515,18 +582,19 @@ function Canvas({
                 setMenu(false);
               }}
               onNodeClick={(_, n) => {
+                setVersions(false);
                 if (innerWidth < 1100) setLib(false);
                 if (!selected.includes(n.id) && innerWidth < 800)
                   select([n.id]);
               }}
             >
-              <Background gap={22} size={1.2} color="#c7ceda" />
+              <Background gap={22} size={1.2} color="#c6cfd6" />
               <Controls showInteractive={false} orientation="horizontal" />
               {map && (
                 <MiniMap
                   pannable
                   zoomable
-                  nodeColor="#839acb"
+                  nodeColor="#809da2"
                   style={{ width: 140, height: 85 }}
                 />
               )}
@@ -566,10 +634,12 @@ function Canvas({
                 "Run the workflow to see results."
               ) : tab === "Output" ? (
                 <pre>
-                  {pretty(
-                    result.steps.findLast((s) => s.status === "Successful")
-                      ?.output,
-                  ) || result.error}
+                  {result.error ||
+                    pretty(
+                      result.steps.findLast((s) => s.status === "Successful")
+                        ?.output,
+                    ) ||
+                    result.error}
                 </pre>
               ) : (
                 <>
@@ -578,7 +648,10 @@ function Canvas({
                     <button
                       key={s.id}
                       className="line"
-                      onClick={() => select([s.id])}
+                      onClick={() => {
+                        setVersions(false);
+                        select([s.id]);
+                      }}
                     >
                       {s.label}
                       <span className="spacer" />
@@ -590,7 +663,25 @@ function Canvas({
             </div>
           )}
         </div>
-        {node && (
+        {versions && (
+          <Versions
+            f={f}
+            toast={toast}
+            flush={flush}
+            restore={restore}
+            close={() => setVersions(false)}
+          />
+        )}
+        {!versions && !node && showTest && (
+          <TestPanel
+            f={f}
+            result={result}
+            edit={edit}
+            toast={toast}
+            close={() => show(false)}
+          />
+        )}
+        {!versions && node && (
           <aside className="inspector">
             <h3>
               <Icon type={node.type} />

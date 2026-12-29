@@ -23,10 +23,20 @@ import {
 } from "lucide-react";
 import "@xyflow/react/dist/style.css";
 import "./style.css";
+import { Metrics, Results, RuleBuilder } from "./Workspace";
+import "./polish.css";
+import { versionKey } from "./StudioTools";
+import {
+  ChevronsUpDown,
+  FileJson,
+  CalendarClock,
+  History as VersionIcon,
+} from "lucide-react";
+
 import { Editor } from "./Editor";
-import { templates, template, route, example } from "./templates";
+import { templates, template, example } from "./templates";
 import { services, schema, type Flow, type Run } from "./engine";
-import { Icon, download, pretty } from "./ui";
+import { Icon, download, pretty, nameOf } from "./ui";
 import {
   demo,
   server,
@@ -142,7 +152,13 @@ function App() {
     ),
     [flows, setFlows] = useState<Flow[]>(initial.flows),
     [runs, setRuns] = useState<Run[]>(initial.runs);
-  const [current, choose] = useState(initial.flows[0]?.id),
+  const [switcher, switchFlows] = useState(false);
+  const quota = useRef(false);
+
+  const [current, choose] = useState(
+      (!server && localStorage.getItem("forge-current")) ||
+        initial.flows[0]?.id,
+    ),
     [page, go] = useState(location.hash === "#welcome" ? "Welcome" : "Editor"),
     [msg, tell] = useState(""),
     [saved, status] = useState("Saved"),
@@ -160,6 +176,9 @@ function App() {
     queue = useRef(Promise.resolve()),
     ctrl = useRef(new AbortController());
   const f = flows.find((w) => w.id === current) ?? flows[0];
+  useEffect(() => {
+    if (!server && f) localStorage.setItem("forge-current", f.id);
+  }, [f?.id]);
   function toast(s: string) {
     tell(s);
     clearTimeout(timer.current);
@@ -184,7 +203,9 @@ function App() {
     if (!server)
       try {
         persist({ flows, runs });
+        quota.current = false;
       } catch {
+        quota.current = true;
         status("Storage full");
         toast("Storage full. Export your work before leaving.");
       }
@@ -197,6 +218,8 @@ function App() {
         .catch(() => {})
         .then(async () => {
           try {
+            if (quota.current)
+              throw Error("Browser storage full. Export this workflow.");
             schema.parse(draft);
             if (server) await api("flows/" + draft.id, "PUT", draft);
             if (!pending.current) {
@@ -217,7 +240,7 @@ function App() {
   }, [flows]);
   useEffect(() => {
     const warn = (e: BeforeUnloadEvent) => {
-      if (server && saved !== "Saved") {
+      if ((server || quota.current) && saved !== "Saved") {
         e.preventDefault();
         e.returnValue = true;
       }
@@ -239,7 +262,9 @@ function App() {
         choose(id);
         setLive(undefined);
       }
+      tell("");
       go(p);
+      switchFlows(false);
       skip(0);
       search("");
       setFilter("All");
@@ -254,7 +279,9 @@ function App() {
       setFlows((fs) => [newFlow, ...fs]);
       choose(newFlow.id);
       setLive(undefined);
+      tell("");
       go("Editor");
+      switchFlows(false);
       guide(false);
     } catch (e) {
       toast(String(e));
@@ -269,7 +296,9 @@ function App() {
       const r = await runFlow(f, ctrl.current.signal, setLive);
       setLive(r);
       setRuns((rs) => [r, ...rs].slice(0, server ? 100 : 12));
-      toast(r.error || "Workflow completed");
+      toast(
+        r.status === "Successful" ? "Workflow completed" : r.error || r.status,
+      );
     } catch (e) {
       toast(String(e));
     } finally {
@@ -285,16 +314,35 @@ function App() {
     .sort((a, b) =>
       sort ? a.name.localeCompare(b.name) : b.updated - a.updated,
     );
-  const ok = runs.filter((r) => r.status === "Successful").length;
+
+  const filtered = runs.filter(
+    (r) =>
+      (r.flow.name + r.id).toLowerCase().includes(q.toLowerCase()) &&
+      (filter === "All" || r.status === filter),
+  );
   const history = (list: Run[]) => (
     <div className="list">
-      {!list.length && <p>No runs yet. Open a workflow and choose Run.</p>}
+      {!list.length && (
+        <p>
+          {runs.length
+            ? "No runs match these filters."
+            : "No runs yet. Open a workflow and choose Run."}
+        </p>
+      )}
       {list.map((r) => (
-        <details key={r.id}>
+        <details key={r.id} className="run-detail">
           <summary>
-            {r.flow.name} · <b className={r.status}>{r.status}</b> ·{" "}
-            {new Date(r.start).toLocaleString()}
+            <VersionIcon /> {r.flow.name} ·{" "}
+            <b className={r.status}>{r.status}</b> ·{" "}
+            {new Date(r.start).toLocaleString()} · {r.steps.length} steps
           </summary>
+          <div className="row">
+            <small>{r.id}</small>
+            <button onClick={() => download(r, "run.json")}>
+              <FileJson />
+              Export run
+            </button>
+          </div>
           <pre>{pretty(r.error || r.input)}</pre>
           {r.steps.map((s) => (
             <details key={s.id}>
@@ -350,6 +398,7 @@ function App() {
                 onClick={() => nav(p)}
               >
                 <I />
+                <span>{p}</span>
               </button>
             );
           })}
@@ -359,12 +408,46 @@ function App() {
             <strong>FlowForge</strong>
             <span>/</span>
             <button onClick={() => nav("Workflows")}>Personal workspace</button>
+            {view === "Editor" && (
+              <>
+                <span className="wide">/</span>
+                <button
+                  className="wide flow-switch"
+                  onClick={() => switchFlows(!switcher)}
+                >
+                  {f.name}
+                  <ChevronsUpDown />
+                </button>
+              </>
+            )}
             <span className="spacer" />
+            <button className="wide" onClick={fresh}>
+              <Plus />
+              New
+            </button>
             <small>{email}</small>
+            {switcher && (
+              <div className="menu flow-menu">
+                <h4>Switch workflow</h4>
+                {flows.map((w) => (
+                  <button
+                    className={w.id === f?.id ? "on" : ""}
+                    key={w.id}
+                    onClick={() => nav("Editor", w.id)}
+                  >
+                    <Workflow />
+                    {w.name}
+                  </button>
+                ))}
+                <button onClick={() => switchFlows(false)}>Close</button>
+              </div>
+            )}
           </div>
           {view === "Editor" ? (
             <Editor
               key={f.id}
+              flush={flush}
+              restore={add}
               {...{ f, change, run, busy, saved, toast }}
               result={live?.flow.id === f.id ? live : undefined}
               save={() => {
@@ -414,50 +497,7 @@ function App() {
                 )}
                 {view === "Dashboard" && (
                   <>
-                    <p>Based on the latest {runs.length} retained runs.</p>
-                    <div className="grid">
-                      {Object.entries({
-                        Workflows: flows.length,
-                        ...(server
-                          ? { Active: flows.filter((w) => w.active).length }
-                          : {}),
-                        Successful: ok,
-                        Failed: runs.filter((r) => r.status === "Failed")
-                          .length,
-                        "Success rate": runs.length
-                          ? Math.round((ok / runs.length) * 100) + "%"
-                          : "—",
-                      }).map(([k, v]) => (
-                        <div className="card" key={k}>
-                          {k}
-                          <h2>{v}</h2>
-                        </div>
-                      ))}
-                    </div>
-                    <h3>Last seven days</h3>
-                    <div className="trend">
-                      {Array.from({ length: 7 }, (_, i) => {
-                        const d = new Date();
-                        d.setDate(d.getDate() - 6 + i);
-                        const count = runs.filter(
-                          (r) =>
-                            new Date(r.start).toDateString() ===
-                            d.toDateString(),
-                        ).length;
-                        return (
-                          <div key={i}>
-                            {count}
-                            <div
-                              style={{
-                                height:
-                                  3 + (count / Math.max(runs.length, 1)) * 74,
-                              }}
-                            />
-                            {d.toLocaleDateString("en", { weekday: "short" })}
-                          </div>
-                        );
-                      })}
-                    </div>
+                    <Metrics runs={runs} flows={flows} />
                     <h3>Recent runs</h3>
                     {history(runs.slice(0, 4))}
                     <h3>Recently edited</h3>
@@ -570,6 +610,8 @@ function App() {
                                     await flush();
                                     if (server)
                                       await api("flows/" + w.id, "DELETE");
+                                    if (!server)
+                                      localStorage.removeItem(versionKey(w.id));
                                     setFlows((fs) =>
                                       fs.filter((a) => a.id !== w.id),
                                     );
@@ -600,75 +642,139 @@ function App() {
                 {view === "Templates" && (
                   <>
                     <button className="outline" onClick={() => guide(!builder)}>
-                      Guided order builder
+                      Guided rule builder
                     </button>
-                    {builder && (
-                      <form
-                        onSubmit={(e) => {
-                          e.preventDefault();
-                          const val = String(
-                            new FormData(e.currentTarget).get("threshold"),
-                          );
-                          add(route("Custom routing", "amount", val));
-                        }}
-                      >
-                        <label>
-                          Send an alert above this amount and store other orders
-                          <input
-                            name="threshold"
-                            type="number"
-                            required
-                            defaultValue="10000"
-                          />
-                        </label>
-                        <button>Create draft</button>
-                      </form>
-                    )}
+                    {builder && <RuleBuilder add={add} />}
                     <p>
                       Fictional inputs. HTTP steps need an internet connection.
                     </p>
-                    <div className="grid">
-                      {templates.map(([w, d]) => (
-                        <div className="card" key={w.id}>
-                          <Icon type={w.nodes[1].type} />
-                          <h3>{w.name}</h3>
-                          <p>{d}</p>
-                          <button className="outline" onClick={() => add(w)}>
-                            Use template
-                          </button>
-                        </div>
-                      ))}
+                    <label className="search">
+                      <Search />
+                      <input
+                        value={q}
+                        placeholder="Search templates and nodes"
+                        onChange={(e) => search(e.target.value)}
+                      />
+                    </label>
+                    {!templates.some(([w, d]) =>
+                      (
+                        w.name +
+                        d +
+                        w.nodes.map((n) => nameOf(n.type)).join(" ")
+                      )
+                        .toLowerCase()
+                        .includes(q.toLowerCase()),
+                    ) && <p>No matching templates.</p>}
+                    <div className="grid collection">
+                      {templates
+                        .filter(([w, d]) =>
+                          (
+                            w.name +
+                            d +
+                            w.nodes.map((n) => nameOf(n.type)).join(" ")
+                          )
+                            .toLowerCase()
+                            .includes(q.toLowerCase()),
+                        )
+                        .map(([w, d]) => (
+                          <div className="card" key={w.id}>
+                            <div className="chain">
+                              {w.nodes.map((n) => (
+                                <span title={nameOf(n.type)} key={n.id}>
+                                  <Icon type={n.type} />
+                                </span>
+                              ))}
+                            </div>
+                            <h3>{w.name}</h3>
+                            <p>{d}</p>
+                            <details>
+                              <summary>Preview input</summary>
+                              <pre>{w.sample}</pre>
+                              {w.nodes.map((n) => (
+                                <small key={n.id}>
+                                  {n.data.label} · {nameOf(n.type)}
+                                </small>
+                              ))}
+                            </details>
+                            <button className="outline" onClick={() => add(w)}>
+                              Use template
+                            </button>
+                          </div>
+                        ))}
                     </div>
                   </>
                 )}
-                {view === "History" && history(runs)}
-                {["Inbox", "Records"].includes(view) && (
+                {view === "History" && (
                   <>
-                    <p>From successful runs in your retained history.</p>
-                    {runs.flatMap((r) =>
-                      r.steps
-                        .filter(
-                          (s) =>
-                            r.status === "Successful" &&
-                            s.status === "Successful" &&
-                            r.flow.nodes.find((n) => n.id === s.id)?.type ===
-                              (view === "Inbox" ? "Notify" : "Record"),
-                        )
-                        .map((s) => (
-                          <div key={r.id + s.id}>
-                            <b>{r.flow.name}</b>
-                            <pre>{pretty(s.output)}</pre>
-                          </div>
-                        )),
-                    )}
+                    <div className="row">
+                      <label className="search">
+                        <Search />
+                        <input
+                          value={q}
+                          placeholder="Find a workflow or run ID"
+                          onChange={(e) => search(e.target.value)}
+                        />
+                      </label>
+                      <select
+                        aria-label="Run status"
+                        value={filter}
+                        onChange={(e) => setFilter(e.target.value)}
+                      >
+                        {[
+                          "All",
+                          "Successful",
+                          "Failed",
+                          "Cancelled",
+                          "Running",
+                          "Pending",
+                        ].map((s) => (
+                          <option key={s}>{s}</option>
+                        ))}
+                      </select>
+                      <button
+                        className="outline"
+                        onClick={() =>
+                          download(filtered, "execution-history.json")
+                        }
+                      >
+                        <Download />
+                        Export results
+                      </button>
+                    </div>
+                    {history(filtered)}
                   </>
+                )}
+                {["Inbox", "Records"].includes(view) && (
+                  <Results
+                    key={view}
+                    runs={runs}
+                    records={view === "Records"}
+                    example={() => add(templates[0][0])}
+                  />
                 )}
                 {view === "Integrations" && (
                   <>
                     {Object.entries(services).map(([k, v]) => (
-                      <div key={k}>
+                      <div className="card service" key={k}>
                         <h3>{k}</h3>
                         <pre>GET {v}</pre>
+                        <button
+                          className="outline"
+                          onClick={() =>
+                            add(
+                              templates.find(([w]) =>
+                                w.nodes.some(
+                                  (n) =>
+                                    n.type === "HTTP" &&
+                                    n.data.config.service === k,
+                                ),
+                              )![0],
+                            )
+                          }
+                        >
+                          <Play />
+                          Open example
+                        </button>
                       </div>
                     ))}
                     <p>
@@ -681,6 +787,38 @@ function App() {
                 {["Guide", "Settings"].includes(view) && (
                   <>
                     <h3>Workspace</h3>
+                    {view === "Settings" && (
+                      <div className="card">
+                        <h3>
+                          <CalendarClock />
+                          Automation settings
+                        </h3>
+                        <p>
+                          {server
+                            ? "Schedules run while the local server is open. Manage keys on each trigger."
+                            : "This browser runs samples on demand. Scheduled jobs and incoming webhook keys are available in the local app."}
+                        </p>
+                        {flows
+                          .filter((w) =>
+                            w.nodes.some((n) =>
+                              ["Schedule", "Webhook", "Form"].includes(n.type),
+                            ),
+                          )
+                          .map((w) => (
+                            <button
+                              key={w.id}
+                              onClick={() => nav("Editor", w.id)}
+                            >
+                              {w.name} ·{" "}
+                              {w.active
+                                ? "Active"
+                                : server
+                                  ? "Draft"
+                                  : "Sample"}
+                            </button>
+                          ))}
+                      </div>
+                    )}
                     <p>
                       {server
                         ? "Local SQLite · " + email
@@ -705,6 +843,10 @@ function App() {
                               "Erase demo changes and history on this browser?",
                             )
                           ) {
+                            flows.forEach((w) =>
+                              localStorage.removeItem(versionKey(w.id)),
+                            );
+                            localStorage.removeItem("forge-current");
                             localStorage.removeItem(key);
                             location.reload();
                           }

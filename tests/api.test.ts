@@ -36,6 +36,8 @@ test("registration, isolation, CRUD, verified hooks, dedupe, history and recover
   const f = await call("flows", route(), 201),
     p = "flows/" + f.id;
   await call(p, { ...f, active: true }, 200, "PUT");
+  const version = await call(p + "/versions", { name: "First draft" }, 201);
+  assert.equal((await call(p + "/versions"))[0].body.name, f.name);
   const { secret } = await call(p + "/key", {});
   await call("hooks/" + f.id, {}, 404);
   const hook = () =>
@@ -51,9 +53,13 @@ test("registration, isolation, CRUD, verified hooks, dedupe, history and recover
   await call("logout", {});
   await call("register", { ...a, email: "two@example.test" });
   await call(p, undefined, 404);
+  await call(p + "/versions", undefined, 404);
+  await call(p + "/versions", { id: version.id }, 404, "DELETE");
   await call("runs/" + id, undefined, 404);
   assert.deepEqual(await call("effects"), []);
   await call("login", a);
+  await call(p + "/versions", { id: version.id }, 200, "DELETE");
+  assert.equal((await call(p + "/versions")).length, 0);
   await call(p, undefined, 200, "DELETE");
   assert.equal((await call("runs/" + id)).flow.name, f.name);
   await call("reset", { ...a, recovery: u.recovery });

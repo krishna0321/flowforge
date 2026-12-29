@@ -17,6 +17,10 @@ import {
   CalendarDays,
   Calculator,
   Table2,
+  ArrowDownWideNarrow,
+  ListFilter,
+  Sigma,
+  ListOrdered,
   Globe,
   Database,
   Bell,
@@ -42,6 +46,10 @@ const icons = [
   CalendarDays,
   Calculator,
   Table2,
+  ArrowDownWideNarrow,
+  ListFilter,
+  Sigma,
+  ListOrdered,
   Globe,
   Database,
   Bell,
@@ -66,6 +74,10 @@ export const names = [
   "Date formatter",
   "Math",
   "CSV parser",
+  "Sort rows",
+  "Remove duplicates",
+  "Summarize",
+  "Limit rows",
   "HTTP request",
   "Database record",
   "Notification",
@@ -80,7 +92,7 @@ export function Icon({ type }: { type: Kind }) {
     <span
       className={
         "badge c" +
-        (i < 4 ? 0 : i < 10 ? 1 : i < 17 ? 2 : i === 19 ? 3 : i === 21 ? 5 : 4)
+        (i < 4 ? 0 : i < 10 ? 1 : i < 21 ? 2 : i === 23 ? 3 : i === 25 ? 5 : 4)
       }
     >
       <I />
@@ -94,7 +106,9 @@ function Card({ id, type, data, selected }: NodeProps) {
   return (
     <div
       className={
-        "block " +
+        "block node-" +
+        type +
+        " " +
         (selected ? "selected " : "") +
         String(data.status || "") +
         (type === "Note" ? " note" : "")
@@ -145,12 +159,12 @@ function Card({ id, type, data, selected }: NodeProps) {
 }
 export const nodeTypes = Object.fromEntries(types.map((t) => [t, Card]));
 export const pretty = (v: unknown) => JSON.stringify(v, null, 2);
-export function download(f: unknown) {
+export function download(f: unknown, filename = "workflow.json") {
   const a = document.createElement("a");
   a.href = URL.createObjectURL(
     new Blob([pretty(f)], { type: "application/json" }),
   );
-  a.download = "workflow.json";
+  a.download = filename;
   a.click();
   setTimeout(() => URL.revokeObjectURL(a.href), 500);
 }
