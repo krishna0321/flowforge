@@ -167,4 +167,9 @@ export const templates: [Flow, string][] = [
     ]),
     "Estimate machine time at four minutes per unit.",
   ],
+
+[template("Top invoices",{raw:"name,amount\nAria,5500\nDev,11000\nIra,8400"},[["Manual"],["CSV"],["Sort"],["Limit","Top two",{count:"2"}]]),"Rank invoice amounts and return the two largest."],
+[template("Clean contact list",[{name:"Aria"},{name:"Dev"},{name:"Aria"}],[["Manual"],["Unique","Distinct names"],["Record","Save contacts",{table:"contacts"}]]),"Keep the first row for each name and save the clean list."],
+[template("Shift output",[{units:42},{units:38}],[["Manual"],["Aggregate","Total units",{field:"units"}],["Notify","Shift report",{message:"Units produced: {{previous.sum}}"}]]),"Total the completed units and send an inbox summary."],
+[template("Stock watch",[{sku:"A1",qty:7},{sku:"B2",qty:24}],[["Manual"],["Filter","Low stock",{field:"qty",operator:"<",value:"10"}],["Record","Restock queue",{table:"stock"}]]),"Find stock levels below ten units and store the list for review."]
 ];
