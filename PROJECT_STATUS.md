@@ -1,3 +1,22 @@
+# FlowForge 0.3.0 · 29 December 2026
+
+## Verification
+
+| Check | Result |
+| --- | --- |
+| TypeScript strict build, Oxlint and Prettier | Passed on Node 24.24.0, Linux |
+| Node suite | 52 passed. Includes temporary SQLite scheduling, HTTP contracts, authentication, ownership and workflow execution. |
+| Chromium | 10 journeys passed. Includes functional desktop and mobile checks, storage recovery, two-tab conflicts, version and run comparison, data export and import. |
+| Live provider checks | Weather, service health and React repository report returned successfully through the Node adapter. This is a point-in-time check. |
+| Dependency audit | npm audit reported zero known vulnerabilities at review time. |
+| Packaging | Vite split the JavaScript into cacheable app, canvas, React and runtime files. Largest file about 218 kB before gzip. Dependency client directive warnings remain. |
+
+Browser tests use a local build of both editions. The viewport checks include widths from 390 to 1920 pixels. Browser coverage is Chromium on Linux. Windows, Safari and Firefox were not independently tested. No new Lighthouse score is claimed. See SECURITY.md for the scope of the review.
+
+The public site is a sample workspace. The SQLite server runs locally and requires a trusted host for account storage, background jobs and real inbound triggers. There is no hosted user database, outbound email delivery, OAuth, team sharing or general secret vault. The rule builder is deterministic. GitHub publication and hosted CI execution are deferred.
+
+## Earlier results
+
 # FlowForge 0.2.0 · 29 December 2026
 
 - [x] Editor redesign, workflow switcher, editable sample fields and validation.

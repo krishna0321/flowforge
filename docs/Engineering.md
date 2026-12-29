@@ -96,3 +96,21 @@ Use Versions in the editor to save a named checkpoint, export it or restore an i
 Each new row node accepts an array of up to 500 items. Sort uses numeric comparison for all-numeric fields and English natural order otherwise. Unique keeps the first row per field value. Aggregate computes sum, average, minimum, maximum or count. Limit keeps the first 1–500 entries. In Top invoices, CSV rows with amounts 5500, 11000 and 8400 become a descending two-row result for 11000 and 8400. Use Record to retain rows, filter by table in Records and export CSV or JSON. The CSV writer escapes formula prefixes. Nested values are serialized as JSON text.
 
 The test data panel edits scalar fields. Use JSON for arrays, nested objects and explicit type control. Its readiness check covers graph structure, JSON syntax and selected configuration bounds. Runtime input values can still fail. The guided builder constructs a draft using a trigger, a numeric comparison and two actions. It uses deterministic rules. Select Set to add a queue field, Notify for an inbox item or Record for a saved row.
+
+## Release 0.3 operations
+
+The URL parameter private=1 selects in-memory demo mode before storage is accessed. A damaged saved workspace can be left untouched while a separate temporary session runs. Normal saves check the last value read from storage and warn if another tab saved a newer draft. Versions have their own staleness check. Export active work before switching tabs or clearing storage.
+
+On the introduction page, create a draft using the slider value. Run it twice with different test amounts. In History, expand the newer run and choose Compare previous. Matching uses the same workflow ID and an earlier finished run in the loaded history. Step IDs pair the two graphs. The comparison flags branch, status and serialized output changes. Step timing is the sum of measured action durations, excluding queue time. A restored run uses its recorded trigger input. Versions compares the saved graph with the current draft without showing raw setting values.
+
+The local API includes five additional operations. Send JSON for every write, including DELETE. Use a test account and read the destructive operations before running any collection.
+
+| Operation under /api | Behavior |
+| --- | --- |
+| GET security | Count this account's unexpired sessions and list workflows with keys. Key values are omitted. |
+| POST logout-others | Remove all other sessions for the signed-in account. |
+| DELETE flows/{id}/key | Revoke incoming requests using the current key. The graph is preserved. |
+| POST import | Pass an object with a flows array. Create 1–100 inactive copies atomically. |
+| DELETE history | Pass {"confirm":"clear-completed"} to delete all completed, failed and cancelled runs for this owner. Cascading deletion removes related effects and the run's deduplication entry. |
+
+Settings exports the definitions currently loaded, including sample data. Workflows imports a file of up to 950 KB or a single definition of up to 90 KB. Structural and data limits also apply. Runs, saved checkpoints and webhook keys do not transfer. Use the database backup procedure above to preserve the complete local account installation.

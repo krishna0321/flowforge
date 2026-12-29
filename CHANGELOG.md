@@ -1,3 +1,13 @@
+# 0.3.0 · Run comparison and privacy
+
+- Create an order workflow from an interactive routing preview. Compare the latest execution to an earlier one, inspect step inputs and outputs, then restore a copy with the actual trigger data.
+- Compare a saved version with the draft and see what changed before restoring.
+- Start a temporary session, recover from damaged storage, and receive warnings when two tabs edit the same workspace.
+- Export workflow definitions, validate batch imports, and clear completed runs without deleting saved definitions or versions.
+- Review account sessions, sign out other sessions and revoke individual webhook keys from Settings.
+- Add exact route validation, request size limits, asynchronous password checks, server-side credential filtering, queue caps and isolation of failed schedules.
+- Split the JavaScript build and refresh the 34-operation API reference, browser screenshots, test suite and security review.
+
 # 0.2.0 · Studio update
 
 - Edit test fields, compare sample amounts, switch workflows and see graph validation in a dedicated panel.
@@ -14,6 +24,6 @@ First public demo with a shared runner, 11 templates, responsive node editor, ex
 
 ## Roadmap
 
-1. Add multi-tab conflict handling, bounded retention, secret redaction and deeper per-node schema coverage.
+1. Extend conflict handling to concurrent account edits, add configurable retention and refine redaction for unstructured text.
 2. Separate worker leases from request handling, add schedule drift tests and migrate to PostgreSQL if multiple workers are required.
 3. Add verified identity, managed credentials, team permissions and provider-specific delivery only with authorized hosting and credentials.

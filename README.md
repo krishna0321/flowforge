@@ -6,14 +6,25 @@ A visual workflow builder for exploring business rules. Start with a fictional o
 
 ![Order routing on the local app](docs/editor.png)
 
-## First minute
+## Try the interactive introduction
+
+[Move the order slider](https://flowforge-krishna0321.quartzfalcon1024.chatgpt.site/?private=1#welcome) and choose **Create a draft**. This link starts a temporary session. Reloading it clears the temporary workspace and leaves the saved demo alone.
+
+## First minute in the editor
 
 1. Click **Run workflow**. For the sample ₹14,500 order, Priority alert succeeds and Save order is skipped.
 2. Choose **₹8,000** under **Test data**, and run again. Open **Records** to find the order.
 3. Choose **Templates** and try Production planning. Its 80 units take 320 simulated machine minutes.
-4. Use Workflows to export your changes. Settings can reset this browser's demo.
+4. Open **History**, expand the newest run and choose **Compare previous**. The alert changed from successful to skipped and the record changed from skipped to successful.
+5. Open **Settings** to export definitions, start a temporary session or clear completed runs. Restore a backup from **Workflows → Import**. The import creates inactive copies.
+
+![Compare two routes](docs/history.png)
 
 The public build runs entirely in your browser. It retains 12 runs and shares storage across tabs in the same browser profile. Use fictional data. External requests are fixed GETs to Open-Meteo, GitHub and JSONPlaceholder. Availability depends on provider limits, browser policy and network access. No signup required.
+
+## Upgrading
+
+Back up the database with the server stopped and export any saved browser work before upgrading. Keep database files out of the source directory when sharing it. Version 0.3 adds credential checks that may require editing old samples before they can be saved again. Use fictional inputs throughout.
 
 ## Windows installation
 
@@ -53,13 +64,13 @@ node tests/live.ts
 npm audit
 ~~~
 
-The Playwright spec starts a temporary in-memory server. The last two commands need network access. The optional node tests/public.ts smoke check needs Chromium and direct access to the hosted domain. CI uses the offline engine and API suite after dependency installation.
+The Playwright suite starts two temporary servers with in-memory databases. The last two commands need network access. The optional node tests/public.ts smoke check needs Chromium and direct access to the hosted domain. The included CI configuration covers lint, build, engine, API, browser tests and dependency audit.
 
 ## What's included
 
 - 25 executable types plus sticky notes, 15 templates and a deterministic rule builder.
 - Search, drag and drop, inspector, individual tests, undo/redo, keyboard shortcuts, minimap and layout controls.
 - Local registration, session cookies, code-based password resets, authenticated JSON triggers, schedules, bounded queue concurrency, run snapshots, cancellation and retry.
-- [Templates](docs/templates.png), [Dashboard](docs/dashboard.png), [Mobile screenshot](docs/mobile.png), [OpenAPI](docs/openapi.json), [Postman](docs/flowforge.postman_collection.json), [security review](SECURITY.md), [interview guide](docs/Interview.md) and [roadmap](CHANGELOG.md).
+- [Introduction](docs/welcome.png), [Privacy controls](docs/privacy.png), [Templates](docs/templates.png), [Dashboard](docs/dashboard.png), [Mobile screenshot](docs/mobile.png), [OpenAPI](docs/openapi.json), [Postman](docs/flowforge.postman_collection.json), [security review](SECURITY.md), [interview guide](docs/Interview.md) and [roadmap](CHANGELOG.md).
 
 The hosted demo uses sample trigger data. Background jobs, actual webhook ingestion and SQL persistence require the local server. No email delivery, OAuth, hosted private accounts, general secret vault or team sharing is included.
