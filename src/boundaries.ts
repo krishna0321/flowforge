@@ -22,7 +22,12 @@ export function boundaryRule(flow: Flow) {
       !["<", ">"].includes(operator) ||
       field.includes(".") ||
       !Object.hasOwn(input, field) ||
-      typeof input[field] !== "number"
+      (typeof input[field] !== "number" &&
+        !(
+          typeof input[field] === "string" &&
+          input[field].trim() &&
+          Number.isFinite(Number(input[field]))
+        ))
     )
       continue;
     const raw = value.trim();

@@ -305,3 +305,71 @@ test("an older tab warns before overwriting a newer saved draft", async ({
   await page.reload();
   await expect(page.getByLabel("Workflow name")).toHaveValue("Newer draft");
 });
+test("guide tests the cutoff privately, then loads a case for a real run", async ({
+  page,
+}) => {
+  const btn = (name: string) => page.getByRole("button", { name, exact: true });
+  await page.goto("http://127.0.0.1:4898/?private=1#guide");
+  await btn("Create order example").click();
+  await btn("Test boundaries").click();
+  await expect(page.locator(".case-row")).toHaveCount(3);
+  await expect(page.locator(".case-row").nth(1)).toContainText("Save order");
+  await expect(page.locator(".case-row").last()).toContainText(
+    "Priority alert",
+  );
+  await expect(page.locator(".react-flow__edge")).toHaveCount(5);
+  await expect(page.locator(".case-row").last()).toBeInViewport({
+    ratio: 0.98,
+  });
+  await page.screenshot({ path: "docs/boundary-tests.png" });
+  await page.locator(".case-row").last().click();
+  await expect(page.getByLabel("Amount")).toHaveValue("10001");
+  await btn("History").click();
+  await expect(page.getByText(/No runs yet/)).toBeVisible();
+  await btn("Editor").click();
+  await btn("Run workflow").click();
+  await expect(page.getByText("Workflow completed")).toBeVisible();
+  await btn("Inbox").click();
+  await expect(page.locator(".entry")).toContainText("Aria");
+});
+test("shared starter URL exposes just a public template in a temporary session", async ({
+  page,
+}) => {
+  await page.goto(
+    "http://127.0.0.1:4898/?private=1#template/production-planning",
+  );
+  await expect(
+    page.getByText("Temporary session", { exact: true }),
+  ).toBeVisible();
+  await expect(page.getByRole("button", { name: "Use template" })).toHaveCount(
+    1,
+  );
+  await page.getByRole("button", { name: "Use template" }).click();
+  await expect(page.getByLabel("Workflow name")).toHaveValue(
+    "Production planning",
+  );
+  expect(await page.evaluate(() => localStorage.length)).toBe(0);
+});
+test("the guide is served in both editions and a copied link excludes user input", async ({
+  page,
+  context,
+}) => {
+  for (const port of [4897, 4898]) {
+    const res = await page.request.get(
+      "http://127.0.0.1:" + port + "/FlowForge-Guide.pdf",
+    );
+    expect(res.status()).toBe(200);
+    expect(res.headers()["content-type"]).toBe("application/pdf");
+    expect((await res.body()).subarray(0, 5).toString()).toBe("%PDF-");
+  }
+  await context.grantPermissions(["clipboard-read", "clipboard-write"]);
+  await page.goto("http://127.0.0.1:4898/");
+  await page.getByLabel("Workflow name").fill("My draft");
+  await page.getByRole("button", { name: "Templates", exact: true }).click();
+  await page
+    .getByRole("button", { name: "Copy link to Order routing", exact: true })
+    .click();
+  await expect
+    .poll(() => page.evaluate(() => navigator.clipboard.readText()))
+    .toBe("http://127.0.0.1:4898/?private=1#template/order-routing");
+});

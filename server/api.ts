@@ -198,20 +198,23 @@ createServer(
         requireOk(
           path === "/" ||
             path === "/logo.svg" ||
+            path === "/FlowForge-Guide.pdf" ||
             /^\/assets\/[\w.-]+\.(js|css|woff2)$/.test(path),
         );
         const file = path === "/" ? "/index.html" : path;
         res.setHeader(
           "Content-Type",
-          file.endsWith("js")
-            ? "text/javascript"
-            : file.endsWith("css")
-              ? "text/css"
-              : file.endsWith("svg")
-                ? "image/svg+xml"
-                : file.endsWith("woff2")
-                  ? "font/woff2"
-                  : "text/html",
+          file.endsWith(".pdf")
+            ? "application/pdf"
+            : file.endsWith("js")
+              ? "text/javascript"
+              : file.endsWith("css")
+                ? "text/css"
+                : file.endsWith("svg")
+                  ? "image/svg+xml"
+                  : file.endsWith("woff2")
+                    ? "font/woff2"
+                    : "text/html",
         );
         return res.end(
           file === "/index.html" && process.env.DEMO !== "1"

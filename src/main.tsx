@@ -144,6 +144,11 @@ function Account({ done }: { done: (email: string) => void }) {
     </main>
   );
 }
+const templateHash = (name: string) =>
+  "#template/" + name.toLowerCase().replace(/[^a-z0-9]+/g, "-");
+const sharedTemplate = templates.find(
+  ([w]) => templateHash(w.name) === location.hash,
+)?.[0];
 function App() {
   const [email, login] = useState(
       server ? "" : temporary ? "Temporary session" : "Browser demo",
@@ -160,12 +165,20 @@ function App() {
   const [current, choose] = useState(
       (!server && storage.getItem("forge-current")) || initial.flows[0]?.id,
     ),
-    [page, go] = useState(location.hash === "#welcome" ? "Welcome" : "Editor"),
+    [page, go] = useState(
+      sharedTemplate
+        ? "Templates"
+        : location.hash === "#guide"
+          ? "Guide"
+          : location.hash === "#welcome"
+            ? "Welcome"
+            : "Editor",
+    ),
     [msg, tell] = useState(""),
     [saved, status] = useState("Saved"),
     [busy, setBusy] = useState(false),
     [live, setLive] = useState<Run>(),
-    [q, search] = useState(""),
+    [q, search] = useState(sharedTemplate?.name ?? ""),
     [filter, setFilter] = useState("All"),
     [sort, sortBy] = useState(false),
     [offset, skip] = useState(0),
@@ -610,7 +623,10 @@ function App() {
                             <button
                               title="Duplicate"
                               onClick={() =>
-                                add({ ...w, name: w.name + " copy" })
+                                add({
+                                  ...w,
+                                  name: w.name.slice(0, 85) + " copy",
+                                })
                               }
                             >
                               <Copy />
@@ -718,9 +734,39 @@ function App() {
                                 </small>
                               ))}
                             </details>
-                            <button className="outline" onClick={() => add(w)}>
-                              Use template
-                            </button>
+                            <div className="row">
+                              <button
+                                className="outline"
+                                onClick={() => add(w)}
+                              >
+                                Use template
+                              </button>
+                              {!server && (
+                                <button
+                                  title="Copy public template link"
+                                  aria-label={"Copy link to " + w.name}
+                                  onClick={async () => {
+                                    try {
+                                      await navigator.clipboard.writeText(
+                                        location.origin +
+                                          "/?private=1" +
+                                          templateHash(w.name),
+                                      );
+                                      toast(
+                                        "Template link copied. Your edits stay private.",
+                                      );
+                                    } catch {
+                                      toast(
+                                        "Clipboard unavailable. Try allowing clipboard access.",
+                                      );
+                                    }
+                                  }}
+                                >
+                                  <Copy />
+                                  Copy link
+                                </button>
+                              )}
+                            </div>
                           </div>
                         ))}
                     </div>
@@ -856,6 +902,46 @@ function App() {
                         </button>
                       </section>
                     )}
+                    {view === "Guide" && (
+                      <div className="card getting-started">
+                        <h3>Try order routing</h3>
+                        <p>
+                          FlowForge runs a set of connected steps. A trigger
+                          starts the workflow, a rule chooses a branch, and an
+                          action records the result.
+                        </p>
+                        <ol>
+                          <li>
+                            Create the example below. Open Test data and choose
+                            Test boundaries.
+                          </li>
+                          <li>
+                            At ₹10,000 the order is saved. At ₹10,001 it goes to
+                            the priority inbox. Select either test value and run
+                            the workflow.
+                          </li>
+                          <li>
+                            Run the other value. Expand the latest result in
+                            History and choose Compare previous.
+                          </li>
+                        </ol>
+                        <div className="row">
+                          <button
+                            className="primary"
+                            onClick={() => add(templates[0][0])}
+                          >
+                            Create order example
+                          </button>
+                          <a
+                            href="/FlowForge-Guide.pdf"
+                            target="_blank"
+                            rel="noopener noreferrer"
+                          >
+                            Open PDF guide
+                          </a>
+                        </div>
+                      </div>
+                    )}
                     <h3>Workspace</h3>
                     {view === "Settings" && (
                       <div className="card">
@@ -927,7 +1013,7 @@ function App() {
                     )}
                     <h3>Quick start</h3>
                     <p>
-                      Change amount under Input to 8000 and run Order routing.
+                      Set Amount to 8000 under Test data and run Order routing.
                       Open Records to see the saved order. Try 14500 and check
                       Inbox.
                     </p>

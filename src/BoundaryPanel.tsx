@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useState, useRef, useEffect } from "react";
 import { FlaskConical, ArrowUpRight } from "lucide-react";
 import type { Flow } from "./engine";
 import { boundaryRule, previewBoundaries } from "./boundaries";
@@ -14,6 +14,10 @@ export function BoundaryPanel({
     useState<Awaited<ReturnType<typeof previewBoundaries>>>();
   const [busy, wait] = useState(false),
     [error, warn] = useState("");
+  const panel = useRef<HTMLElement>(null);
+  useEffect(() => {
+    if (result) panel.current?.scrollIntoView({ block: "nearest" });
+  }, [result]);
   const rule = boundaryRule(f);
   if (!rule) return null;
   async function run() {
@@ -28,7 +32,7 @@ export function BoundaryPanel({
     }
   }
   return (
-    <section className="boundaries">
+    <section ref={panel} className="boundaries">
       <button className="outline" disabled={busy} onClick={run}>
         <FlaskConical />
         Test boundaries
