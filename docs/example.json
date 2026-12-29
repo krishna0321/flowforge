@@ -1,0 +1,110 @@
+{
+  "id": "bde06f92-97e5-465e-9248-08ff0c637c3b",
+  "name": "Order routing",
+  "nodes": [
+    {
+      "id": "step1",
+      "type": "Form",
+      "position": {
+        "x": 0,
+        "y": 0
+      },
+      "data": {
+        "label": "Order received",
+        "config": {}
+      }
+    },
+    {
+      "id": "step2",
+      "type": "Condition",
+      "position": {
+        "x": 260,
+        "y": 0
+      },
+      "data": {
+        "label": "Check value",
+        "config": {
+          "field": "amount",
+          "operator": ">",
+          "value": "10000"
+        }
+      }
+    },
+    {
+      "id": "step3",
+      "type": "Notify",
+      "position": {
+        "x": 530,
+        "y": -119
+      },
+      "data": {
+        "label": "Priority alert",
+        "config": {
+          "message": "Review {{trigger.name}}"
+        }
+      }
+    },
+    {
+      "id": "step4",
+      "type": "Record",
+      "position": {
+        "x": 530,
+        "y": 119
+      },
+      "data": {
+        "label": "Save order",
+        "config": {
+          "table": "orders"
+        }
+      }
+    },
+    {
+      "id": "step5",
+      "type": "Merge",
+      "position": {
+        "x": 790,
+        "y": 0
+      },
+      "data": {
+        "label": "Collect results",
+        "config": {}
+      }
+    }
+  ],
+  "edges": [
+    {
+      "source": "step1",
+      "target": "step2",
+      "id": "eb778066-59bf-40c0-a185-afcc5f4284f4",
+      "sourceHandle": "out"
+    },
+    {
+      "source": "step2",
+      "target": "step3",
+      "id": "6f25b50b-6bd6-4668-b09d-3aecc1f79de9",
+      "sourceHandle": "yes"
+    },
+    {
+      "source": "step3",
+      "target": "step5",
+      "id": "09482b53-8507-4a2c-9dcf-2bcf81d5766e",
+      "sourceHandle": "out"
+    },
+    {
+      "source": "step2",
+      "target": "step4",
+      "id": "aa767ffa-be91-46f4-9f82-23ed51cf705b",
+      "sourceHandle": "no"
+    },
+    {
+      "source": "step4",
+      "target": "step5",
+      "id": "49c8b150-1e3c-4b05-b49b-1aa4f8f9e935",
+      "sourceHandle": "out"
+    }
+  ],
+  "sample": "{\n  \"name\": \"Aria Shah\",\n  \"amount\": 14500\n}",
+  "active": false,
+  "favorite": false,
+  "updated": 1798528757054
+}

@@ -5,7 +5,7 @@ import '@xyflow/react/dist/style.css'
 import './style.css'
 import {Editor} from './Editor'
 import {templates,template,route,example} from './templates'
-import {order,services,schema,type Flow,type Run} from './engine'
+import {services,schema,type Flow,type Run} from './engine'
 import {Icon,download,pretty} from './ui'
 import {demo,server,api,local,key,persist,create,runFlow} from './store'
 const sections=['Editor','Dashboard','Workflows','Templates','History','Integrations','Inbox','Records','Guide','Settings']

@@ -1,0 +1,412 @@
+{
+  "info": {
+    "name": "FlowForge local",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "variable": [
+    {
+      "key": "base",
+      "value": "http://127.0.0.1:4080/api"
+    }
+  ],
+  "item": [
+    {
+      "name": "GET health",
+      "request": {
+        "method": "GET",
+        "url": "{{base}}/health",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ]
+      }
+    },
+    {
+      "name": "POST register",
+      "request": {
+        "method": "POST",
+        "url": "{{base}}/register",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\"email\":\"{{email}}\",\"password\":\"{{password}}\"}"
+        }
+      }
+    },
+    {
+      "name": "POST login",
+      "request": {
+        "method": "POST",
+        "url": "{{base}}/login",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\"email\":\"{{email}}\",\"password\":\"{{password}}\"}"
+        }
+      }
+    },
+    {
+      "name": "POST reset",
+      "request": {
+        "method": "POST",
+        "url": "{{base}}/reset",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\"email\":\"{{email}}\",\"password\":\"{{password}}\",\"recovery\":\"{{recovery}}\"}"
+        }
+      }
+    },
+    {
+      "name": "POST logout",
+      "request": {
+        "method": "POST",
+        "url": "{{base}}/logout",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{}"
+        }
+      }
+    },
+    {
+      "name": "GET me",
+      "request": {
+        "method": "GET",
+        "url": "{{base}}/me",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ]
+      }
+    },
+    {
+      "name": "GET templates",
+      "request": {
+        "method": "GET",
+        "url": "{{base}}/templates",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ]
+      }
+    },
+    {
+      "name": "GET integrations",
+      "request": {
+        "method": "GET",
+        "url": "{{base}}/integrations",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ]
+      }
+    },
+    {
+      "name": "GET stats",
+      "request": {
+        "method": "GET",
+        "url": "{{base}}/stats",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ]
+      }
+    },
+    {
+      "name": "GET effects",
+      "request": {
+        "method": "GET",
+        "url": "{{base}}/effects",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ]
+      }
+    },
+    {
+      "name": "POST validate",
+      "request": {
+        "method": "POST",
+        "url": "{{base}}/validate",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\"id\":\"bde06f92-97e5-465e-9248-08ff0c637c3b\",\"name\":\"Order routing\",\"nodes\":[{\"id\":\"step1\",\"type\":\"Form\",\"position\":{\"x\":0,\"y\":0},\"data\":{\"label\":\"Order received\",\"config\":{}}},{\"id\":\"step2\",\"type\":\"Condition\",\"position\":{\"x\":260,\"y\":0},\"data\":{\"label\":\"Check value\",\"config\":{\"field\":\"amount\",\"operator\":\">\",\"value\":\"10000\"}}},{\"id\":\"step3\",\"type\":\"Notify\",\"position\":{\"x\":530,\"y\":-119},\"data\":{\"label\":\"Priority alert\",\"config\":{\"message\":\"Review {{trigger.name}}\"}}},{\"id\":\"step4\",\"type\":\"Record\",\"position\":{\"x\":530,\"y\":119},\"data\":{\"label\":\"Save order\",\"config\":{\"table\":\"orders\"}}},{\"id\":\"step5\",\"type\":\"Merge\",\"position\":{\"x\":790,\"y\":0},\"data\":{\"label\":\"Collect results\",\"config\":{}}}],\"edges\":[{\"source\":\"step1\",\"target\":\"step2\",\"id\":\"eb778066-59bf-40c0-a185-afcc5f4284f4\",\"sourceHandle\":\"out\"},{\"source\":\"step2\",\"target\":\"step3\",\"id\":\"6f25b50b-6bd6-4668-b09d-3aecc1f79de9\",\"sourceHandle\":\"yes\"},{\"source\":\"step3\",\"target\":\"step5\",\"id\":\"09482b53-8507-4a2c-9dcf-2bcf81d5766e\",\"sourceHandle\":\"out\"},{\"source\":\"step2\",\"target\":\"step4\",\"id\":\"aa767ffa-be91-46f4-9f82-23ed51cf705b\",\"sourceHandle\":\"no\"},{\"source\":\"step4\",\"target\":\"step5\",\"id\":\"49c8b150-1e3c-4b05-b49b-1aa4f8f9e935\",\"sourceHandle\":\"out\"}],\"sample\":\"{\\n  \\\"name\\\": \\\"Aria Shah\\\",\\n  \\\"amount\\\": 14500\\n}\",\"active\":false,\"favorite\":false,\"updated\":1798528757054}"
+        }
+      }
+    },
+    {
+      "name": "POST test",
+      "request": {
+        "method": "POST",
+        "url": "{{base}}/test",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\"node\":{\"id\":\"step2\",\"type\":\"Condition\",\"position\":{\"x\":260,\"y\":0},\"data\":{\"label\":\"Check value\",\"config\":{\"field\":\"amount\",\"operator\":\">\",\"value\":\"10000\"}}},\"input\":{\"amount\":11000}}"
+        }
+      }
+    },
+    {
+      "name": "GET flows",
+      "request": {
+        "method": "GET",
+        "url": "{{base}}/flows",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ]
+      }
+    },
+    {
+      "name": "POST flows",
+      "request": {
+        "method": "POST",
+        "url": "{{base}}/flows",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\"id\":\"bde06f92-97e5-465e-9248-08ff0c637c3b\",\"name\":\"Order routing\",\"nodes\":[{\"id\":\"step1\",\"type\":\"Form\",\"position\":{\"x\":0,\"y\":0},\"data\":{\"label\":\"Order received\",\"config\":{}}},{\"id\":\"step2\",\"type\":\"Condition\",\"position\":{\"x\":260,\"y\":0},\"data\":{\"label\":\"Check value\",\"config\":{\"field\":\"amount\",\"operator\":\">\",\"value\":\"10000\"}}},{\"id\":\"step3\",\"type\":\"Notify\",\"position\":{\"x\":530,\"y\":-119},\"data\":{\"label\":\"Priority alert\",\"config\":{\"message\":\"Review {{trigger.name}}\"}}},{\"id\":\"step4\",\"type\":\"Record\",\"position\":{\"x\":530,\"y\":119},\"data\":{\"label\":\"Save order\",\"config\":{\"table\":\"orders\"}}},{\"id\":\"step5\",\"type\":\"Merge\",\"position\":{\"x\":790,\"y\":0},\"data\":{\"label\":\"Collect results\",\"config\":{}}}],\"edges\":[{\"source\":\"step1\",\"target\":\"step2\",\"id\":\"eb778066-59bf-40c0-a185-afcc5f4284f4\",\"sourceHandle\":\"out\"},{\"source\":\"step2\",\"target\":\"step3\",\"id\":\"6f25b50b-6bd6-4668-b09d-3aecc1f79de9\",\"sourceHandle\":\"yes\"},{\"source\":\"step3\",\"target\":\"step5\",\"id\":\"09482b53-8507-4a2c-9dcf-2bcf81d5766e\",\"sourceHandle\":\"out\"},{\"source\":\"step2\",\"target\":\"step4\",\"id\":\"aa767ffa-be91-46f4-9f82-23ed51cf705b\",\"sourceHandle\":\"no\"},{\"source\":\"step4\",\"target\":\"step5\",\"id\":\"49c8b150-1e3c-4b05-b49b-1aa4f8f9e935\",\"sourceHandle\":\"out\"}],\"sample\":\"{\\n  \\\"name\\\": \\\"Aria Shah\\\",\\n  \\\"amount\\\": 14500\\n}\",\"active\":false,\"favorite\":false,\"updated\":1798528757054}"
+        }
+      }
+    },
+    {
+      "name": "GET flows/{id}",
+      "request": {
+        "method": "GET",
+        "url": "{{base}}/flows/{{id}}",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ]
+      }
+    },
+    {
+      "name": "PUT flows/{id}",
+      "request": {
+        "method": "PUT",
+        "url": "{{base}}/flows/{{id}}",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\"id\":\"bde06f92-97e5-465e-9248-08ff0c637c3b\",\"name\":\"Order routing\",\"nodes\":[{\"id\":\"step1\",\"type\":\"Form\",\"position\":{\"x\":0,\"y\":0},\"data\":{\"label\":\"Order received\",\"config\":{}}},{\"id\":\"step2\",\"type\":\"Condition\",\"position\":{\"x\":260,\"y\":0},\"data\":{\"label\":\"Check value\",\"config\":{\"field\":\"amount\",\"operator\":\">\",\"value\":\"10000\"}}},{\"id\":\"step3\",\"type\":\"Notify\",\"position\":{\"x\":530,\"y\":-119},\"data\":{\"label\":\"Priority alert\",\"config\":{\"message\":\"Review {{trigger.name}}\"}}},{\"id\":\"step4\",\"type\":\"Record\",\"position\":{\"x\":530,\"y\":119},\"data\":{\"label\":\"Save order\",\"config\":{\"table\":\"orders\"}}},{\"id\":\"step5\",\"type\":\"Merge\",\"position\":{\"x\":790,\"y\":0},\"data\":{\"label\":\"Collect results\",\"config\":{}}}],\"edges\":[{\"source\":\"step1\",\"target\":\"step2\",\"id\":\"eb778066-59bf-40c0-a185-afcc5f4284f4\",\"sourceHandle\":\"out\"},{\"source\":\"step2\",\"target\":\"step3\",\"id\":\"6f25b50b-6bd6-4668-b09d-3aecc1f79de9\",\"sourceHandle\":\"yes\"},{\"source\":\"step3\",\"target\":\"step5\",\"id\":\"09482b53-8507-4a2c-9dcf-2bcf81d5766e\",\"sourceHandle\":\"out\"},{\"source\":\"step2\",\"target\":\"step4\",\"id\":\"aa767ffa-be91-46f4-9f82-23ed51cf705b\",\"sourceHandle\":\"no\"},{\"source\":\"step4\",\"target\":\"step5\",\"id\":\"49c8b150-1e3c-4b05-b49b-1aa4f8f9e935\",\"sourceHandle\":\"out\"}],\"sample\":\"{\\n  \\\"name\\\": \\\"Aria Shah\\\",\\n  \\\"amount\\\": 14500\\n}\",\"active\":false,\"favorite\":false,\"updated\":1798528757054}"
+        }
+      }
+    },
+    {
+      "name": "DELETE flows/{id}",
+      "request": {
+        "method": "DELETE",
+        "url": "{{base}}/flows/{{id}}",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ]
+      }
+    },
+    {
+      "name": "POST flows/{id}/duplicate",
+      "request": {
+        "method": "POST",
+        "url": "{{base}}/flows/{{id}}/duplicate",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{}"
+        }
+      }
+    },
+    {
+      "name": "POST flows/{id}/key",
+      "request": {
+        "method": "POST",
+        "url": "{{base}}/flows/{{id}}/key",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{}"
+        }
+      }
+    },
+    {
+      "name": "POST flows/{id}/run",
+      "request": {
+        "method": "POST",
+        "url": "{{base}}/flows/{{id}}/run",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\"input\":{\"name\":\"Aria\",\"amount\":5000}}"
+        }
+      }
+    },
+    {
+      "name": "GET runs",
+      "request": {
+        "method": "GET",
+        "url": "{{base}}/runs",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ]
+      }
+    },
+    {
+      "name": "GET runs/{id}",
+      "request": {
+        "method": "GET",
+        "url": "{{base}}/runs/{{id}}",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ]
+      }
+    },
+    {
+      "name": "GET runs/{id}/logs",
+      "request": {
+        "method": "GET",
+        "url": "{{base}}/runs/{{id}}/logs",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ]
+      }
+    },
+    {
+      "name": "POST runs/{id}/retry",
+      "request": {
+        "method": "POST",
+        "url": "{{base}}/runs/{{id}}/retry",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{}"
+        }
+      }
+    },
+    {
+      "name": "POST runs/{id}/cancel",
+      "request": {
+        "method": "POST",
+        "url": "{{base}}/runs/{{id}}/cancel",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{}"
+        }
+      }
+    },
+    {
+      "name": "POST hooks/{id}",
+      "request": {
+        "method": "POST",
+        "url": "{{base}}/hooks/{{id}}",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          },
+          {
+            "key": "Authorization",
+            "value": "Bearer {{key}}"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\"name\":\"Aria\",\"amount\":13000}"
+        }
+      }
+    }
+  ]
+}

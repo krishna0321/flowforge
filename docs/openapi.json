@@ -1,0 +1,1127 @@
+{
+  "openapi": "3.0.3",
+  "info": {
+    "title": "FlowForge",
+    "version": "0.1.0"
+  },
+  "servers": [
+    {
+      "url": "http://127.0.0.1:4080/api"
+    }
+  ],
+  "components": {
+    "securitySchemes": {
+      "cookie": {
+        "type": "apiKey",
+        "in": "cookie",
+        "name": "sid"
+      },
+      "bearer": {
+        "type": "http",
+        "scheme": "bearer"
+      }
+    }
+  },
+  "paths": {
+    "/health": {
+      "get": {
+        "summary": "GET health",
+        "security": [],
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "JSON result"
+          },
+          "default": {
+            "description": "JSON error with error property"
+          }
+        }
+      }
+    },
+    "/register": {
+      "post": {
+        "summary": "POST register",
+        "security": [],
+        "parameters": [],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object"
+              },
+              "example": {
+                "email": "{{email}}",
+                "password": "{{password}}"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "JSON result"
+          },
+          "default": {
+            "description": "JSON error with error property"
+          }
+        }
+      }
+    },
+    "/login": {
+      "post": {
+        "summary": "POST login",
+        "security": [],
+        "parameters": [],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object"
+              },
+              "example": {
+                "email": "{{email}}",
+                "password": "{{password}}"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "JSON result"
+          },
+          "default": {
+            "description": "JSON error with error property"
+          }
+        }
+      }
+    },
+    "/reset": {
+      "post": {
+        "summary": "POST reset",
+        "security": [],
+        "parameters": [],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object"
+              },
+              "example": {
+                "email": "{{email}}",
+                "password": "{{password}}",
+                "recovery": "{{recovery}}"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "JSON result"
+          },
+          "default": {
+            "description": "JSON error with error property"
+          }
+        }
+      }
+    },
+    "/logout": {
+      "post": {
+        "summary": "POST logout",
+        "security": [
+          {
+            "cookie": []
+          }
+        ],
+        "parameters": [],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object"
+              },
+              "example": {}
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "JSON result"
+          },
+          "default": {
+            "description": "JSON error with error property"
+          }
+        }
+      }
+    },
+    "/me": {
+      "get": {
+        "summary": "GET me",
+        "security": [
+          {
+            "cookie": []
+          }
+        ],
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "JSON result"
+          },
+          "default": {
+            "description": "JSON error with error property"
+          }
+        }
+      }
+    },
+    "/templates": {
+      "get": {
+        "summary": "GET templates",
+        "security": [],
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "JSON result"
+          },
+          "default": {
+            "description": "JSON error with error property"
+          }
+        }
+      }
+    },
+    "/integrations": {
+      "get": {
+        "summary": "GET integrations",
+        "security": [],
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "JSON result"
+          },
+          "default": {
+            "description": "JSON error with error property"
+          }
+        }
+      }
+    },
+    "/stats": {
+      "get": {
+        "summary": "GET stats",
+        "security": [
+          {
+            "cookie": []
+          }
+        ],
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "JSON result"
+          },
+          "default": {
+            "description": "JSON error with error property"
+          }
+        }
+      }
+    },
+    "/effects": {
+      "get": {
+        "summary": "GET effects",
+        "security": [
+          {
+            "cookie": []
+          }
+        ],
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "JSON result"
+          },
+          "default": {
+            "description": "JSON error with error property"
+          }
+        }
+      }
+    },
+    "/validate": {
+      "post": {
+        "summary": "POST validate",
+        "security": [
+          {
+            "cookie": []
+          }
+        ],
+        "parameters": [],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object"
+              },
+              "example": {
+                "id": "bde06f92-97e5-465e-9248-08ff0c637c3b",
+                "name": "Order routing",
+                "nodes": [
+                  {
+                    "id": "step1",
+                    "type": "Form",
+                    "position": {
+                      "x": 0,
+                      "y": 0
+                    },
+                    "data": {
+                      "label": "Order received",
+                      "config": {}
+                    }
+                  },
+                  {
+                    "id": "step2",
+                    "type": "Condition",
+                    "position": {
+                      "x": 260,
+                      "y": 0
+                    },
+                    "data": {
+                      "label": "Check value",
+                      "config": {
+                        "field": "amount",
+                        "operator": ">",
+                        "value": "10000"
+                      }
+                    }
+                  },
+                  {
+                    "id": "step3",
+                    "type": "Notify",
+                    "position": {
+                      "x": 530,
+                      "y": -119
+                    },
+                    "data": {
+                      "label": "Priority alert",
+                      "config": {
+                        "message": "Review {{trigger.name}}"
+                      }
+                    }
+                  },
+                  {
+                    "id": "step4",
+                    "type": "Record",
+                    "position": {
+                      "x": 530,
+                      "y": 119
+                    },
+                    "data": {
+                      "label": "Save order",
+                      "config": {
+                        "table": "orders"
+                      }
+                    }
+                  },
+                  {
+                    "id": "step5",
+                    "type": "Merge",
+                    "position": {
+                      "x": 790,
+                      "y": 0
+                    },
+                    "data": {
+                      "label": "Collect results",
+                      "config": {}
+                    }
+                  }
+                ],
+                "edges": [
+                  {
+                    "source": "step1",
+                    "target": "step2",
+                    "id": "eb778066-59bf-40c0-a185-afcc5f4284f4",
+                    "sourceHandle": "out"
+                  },
+                  {
+                    "source": "step2",
+                    "target": "step3",
+                    "id": "6f25b50b-6bd6-4668-b09d-3aecc1f79de9",
+                    "sourceHandle": "yes"
+                  },
+                  {
+                    "source": "step3",
+                    "target": "step5",
+                    "id": "09482b53-8507-4a2c-9dcf-2bcf81d5766e",
+                    "sourceHandle": "out"
+                  },
+                  {
+                    "source": "step2",
+                    "target": "step4",
+                    "id": "aa767ffa-be91-46f4-9f82-23ed51cf705b",
+                    "sourceHandle": "no"
+                  },
+                  {
+                    "source": "step4",
+                    "target": "step5",
+                    "id": "49c8b150-1e3c-4b05-b49b-1aa4f8f9e935",
+                    "sourceHandle": "out"
+                  }
+                ],
+                "sample": "{\n  \"name\": \"Aria Shah\",\n  \"amount\": 14500\n}",
+                "active": false,
+                "favorite": false,
+                "updated": 1798528757054
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "JSON result"
+          },
+          "default": {
+            "description": "JSON error with error property"
+          }
+        }
+      }
+    },
+    "/test": {
+      "post": {
+        "summary": "POST test",
+        "security": [
+          {
+            "cookie": []
+          }
+        ],
+        "parameters": [],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object"
+              },
+              "example": {
+                "node": {
+                  "id": "step2",
+                  "type": "Condition",
+                  "position": {
+                    "x": 260,
+                    "y": 0
+                  },
+                  "data": {
+                    "label": "Check value",
+                    "config": {
+                      "field": "amount",
+                      "operator": ">",
+                      "value": "10000"
+                    }
+                  }
+                },
+                "input": {
+                  "amount": 11000
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "JSON result"
+          },
+          "default": {
+            "description": "JSON error with error property"
+          }
+        }
+      }
+    },
+    "/flows": {
+      "get": {
+        "summary": "GET flows",
+        "security": [
+          {
+            "cookie": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "offset",
+            "in": "query",
+            "schema": {
+              "type": "integer",
+              "minimum": 0
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "JSON result"
+          },
+          "default": {
+            "description": "JSON error with error property"
+          }
+        }
+      },
+      "post": {
+        "summary": "POST flows",
+        "security": [
+          {
+            "cookie": []
+          }
+        ],
+        "parameters": [],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object"
+              },
+              "example": {
+                "id": "bde06f92-97e5-465e-9248-08ff0c637c3b",
+                "name": "Order routing",
+                "nodes": [
+                  {
+                    "id": "step1",
+                    "type": "Form",
+                    "position": {
+                      "x": 0,
+                      "y": 0
+                    },
+                    "data": {
+                      "label": "Order received",
+                      "config": {}
+                    }
+                  },
+                  {
+                    "id": "step2",
+                    "type": "Condition",
+                    "position": {
+                      "x": 260,
+                      "y": 0
+                    },
+                    "data": {
+                      "label": "Check value",
+                      "config": {
+                        "field": "amount",
+                        "operator": ">",
+                        "value": "10000"
+                      }
+                    }
+                  },
+                  {
+                    "id": "step3",
+                    "type": "Notify",
+                    "position": {
+                      "x": 530,
+                      "y": -119
+                    },
+                    "data": {
+                      "label": "Priority alert",
+                      "config": {
+                        "message": "Review {{trigger.name}}"
+                      }
+                    }
+                  },
+                  {
+                    "id": "step4",
+                    "type": "Record",
+                    "position": {
+                      "x": 530,
+                      "y": 119
+                    },
+                    "data": {
+                      "label": "Save order",
+                      "config": {
+                        "table": "orders"
+                      }
+                    }
+                  },
+                  {
+                    "id": "step5",
+                    "type": "Merge",
+                    "position": {
+                      "x": 790,
+                      "y": 0
+                    },
+                    "data": {
+                      "label": "Collect results",
+                      "config": {}
+                    }
+                  }
+                ],
+                "edges": [
+                  {
+                    "source": "step1",
+                    "target": "step2",
+                    "id": "eb778066-59bf-40c0-a185-afcc5f4284f4",
+                    "sourceHandle": "out"
+                  },
+                  {
+                    "source": "step2",
+                    "target": "step3",
+                    "id": "6f25b50b-6bd6-4668-b09d-3aecc1f79de9",
+                    "sourceHandle": "yes"
+                  },
+                  {
+                    "source": "step3",
+                    "target": "step5",
+                    "id": "09482b53-8507-4a2c-9dcf-2bcf81d5766e",
+                    "sourceHandle": "out"
+                  },
+                  {
+                    "source": "step2",
+                    "target": "step4",
+                    "id": "aa767ffa-be91-46f4-9f82-23ed51cf705b",
+                    "sourceHandle": "no"
+                  },
+                  {
+                    "source": "step4",
+                    "target": "step5",
+                    "id": "49c8b150-1e3c-4b05-b49b-1aa4f8f9e935",
+                    "sourceHandle": "out"
+                  }
+                ],
+                "sample": "{\n  \"name\": \"Aria Shah\",\n  \"amount\": 14500\n}",
+                "active": false,
+                "favorite": false,
+                "updated": 1798528757054
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "JSON result"
+          },
+          "default": {
+            "description": "JSON error with error property"
+          }
+        }
+      }
+    },
+    "/flows/{id}": {
+      "get": {
+        "summary": "GET flows/{id}",
+        "security": [
+          {
+            "cookie": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "JSON result"
+          },
+          "default": {
+            "description": "JSON error with error property"
+          }
+        }
+      },
+      "put": {
+        "summary": "PUT flows/{id}",
+        "security": [
+          {
+            "cookie": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object"
+              },
+              "example": {
+                "id": "bde06f92-97e5-465e-9248-08ff0c637c3b",
+                "name": "Order routing",
+                "nodes": [
+                  {
+                    "id": "step1",
+                    "type": "Form",
+                    "position": {
+                      "x": 0,
+                      "y": 0
+                    },
+                    "data": {
+                      "label": "Order received",
+                      "config": {}
+                    }
+                  },
+                  {
+                    "id": "step2",
+                    "type": "Condition",
+                    "position": {
+                      "x": 260,
+                      "y": 0
+                    },
+                    "data": {
+                      "label": "Check value",
+                      "config": {
+                        "field": "amount",
+                        "operator": ">",
+                        "value": "10000"
+                      }
+                    }
+                  },
+                  {
+                    "id": "step3",
+                    "type": "Notify",
+                    "position": {
+                      "x": 530,
+                      "y": -119
+                    },
+                    "data": {
+                      "label": "Priority alert",
+                      "config": {
+                        "message": "Review {{trigger.name}}"
+                      }
+                    }
+                  },
+                  {
+                    "id": "step4",
+                    "type": "Record",
+                    "position": {
+                      "x": 530,
+                      "y": 119
+                    },
+                    "data": {
+                      "label": "Save order",
+                      "config": {
+                        "table": "orders"
+                      }
+                    }
+                  },
+                  {
+                    "id": "step5",
+                    "type": "Merge",
+                    "position": {
+                      "x": 790,
+                      "y": 0
+                    },
+                    "data": {
+                      "label": "Collect results",
+                      "config": {}
+                    }
+                  }
+                ],
+                "edges": [
+                  {
+                    "source": "step1",
+                    "target": "step2",
+                    "id": "eb778066-59bf-40c0-a185-afcc5f4284f4",
+                    "sourceHandle": "out"
+                  },
+                  {
+                    "source": "step2",
+                    "target": "step3",
+                    "id": "6f25b50b-6bd6-4668-b09d-3aecc1f79de9",
+                    "sourceHandle": "yes"
+                  },
+                  {
+                    "source": "step3",
+                    "target": "step5",
+                    "id": "09482b53-8507-4a2c-9dcf-2bcf81d5766e",
+                    "sourceHandle": "out"
+                  },
+                  {
+                    "source": "step2",
+                    "target": "step4",
+                    "id": "aa767ffa-be91-46f4-9f82-23ed51cf705b",
+                    "sourceHandle": "no"
+                  },
+                  {
+                    "source": "step4",
+                    "target": "step5",
+                    "id": "49c8b150-1e3c-4b05-b49b-1aa4f8f9e935",
+                    "sourceHandle": "out"
+                  }
+                ],
+                "sample": "{\n  \"name\": \"Aria Shah\",\n  \"amount\": 14500\n}",
+                "active": false,
+                "favorite": false,
+                "updated": 1798528757054
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "JSON result"
+          },
+          "default": {
+            "description": "JSON error with error property"
+          }
+        }
+      },
+      "delete": {
+        "summary": "DELETE flows/{id}",
+        "security": [
+          {
+            "cookie": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "JSON result"
+          },
+          "default": {
+            "description": "JSON error with error property"
+          }
+        }
+      }
+    },
+    "/flows/{id}/duplicate": {
+      "post": {
+        "summary": "POST flows/{id}/duplicate",
+        "security": [
+          {
+            "cookie": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object"
+              },
+              "example": {}
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "JSON result"
+          },
+          "default": {
+            "description": "JSON error with error property"
+          }
+        }
+      }
+    },
+    "/flows/{id}/key": {
+      "post": {
+        "summary": "POST flows/{id}/key",
+        "security": [
+          {
+            "cookie": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object"
+              },
+              "example": {}
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "JSON result"
+          },
+          "default": {
+            "description": "JSON error with error property"
+          }
+        }
+      }
+    },
+    "/flows/{id}/run": {
+      "post": {
+        "summary": "POST flows/{id}/run",
+        "security": [
+          {
+            "cookie": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object"
+              },
+              "example": {
+                "input": {
+                  "name": "Aria",
+                  "amount": 5000
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "202": {
+            "description": "JSON result"
+          },
+          "default": {
+            "description": "JSON error with error property"
+          }
+        }
+      }
+    },
+    "/runs": {
+      "get": {
+        "summary": "GET runs",
+        "security": [
+          {
+            "cookie": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "offset",
+            "in": "query",
+            "schema": {
+              "type": "integer",
+              "minimum": 0
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "JSON result"
+          },
+          "default": {
+            "description": "JSON error with error property"
+          }
+        }
+      }
+    },
+    "/runs/{id}": {
+      "get": {
+        "summary": "GET runs/{id}",
+        "security": [
+          {
+            "cookie": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "JSON result"
+          },
+          "default": {
+            "description": "JSON error with error property"
+          }
+        }
+      }
+    },
+    "/runs/{id}/logs": {
+      "get": {
+        "summary": "GET runs/{id}/logs",
+        "security": [
+          {
+            "cookie": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "JSON result"
+          },
+          "default": {
+            "description": "JSON error with error property"
+          }
+        }
+      }
+    },
+    "/runs/{id}/retry": {
+      "post": {
+        "summary": "POST runs/{id}/retry",
+        "security": [
+          {
+            "cookie": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object"
+              },
+              "example": {}
+            }
+          }
+        },
+        "responses": {
+          "202": {
+            "description": "JSON result"
+          },
+          "default": {
+            "description": "JSON error with error property"
+          }
+        }
+      }
+    },
+    "/runs/{id}/cancel": {
+      "post": {
+        "summary": "POST runs/{id}/cancel",
+        "security": [
+          {
+            "cookie": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object"
+              },
+              "example": {}
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "JSON result"
+          },
+          "default": {
+            "description": "JSON error with error property"
+          }
+        }
+      }
+    },
+    "/hooks/{id}": {
+      "post": {
+        "summary": "POST hooks/{id}",
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object"
+              },
+              "example": {
+                "name": "Aria",
+                "amount": 13000
+              }
+            }
+          }
+        },
+        "responses": {
+          "202": {
+            "description": "JSON result"
+          },
+          "default": {
+            "description": "JSON error with error property"
+          }
+        }
+      }
+    }
+  }
+}

@@ -1,5 +1,5 @@
 import {useEffect,useRef,useState} from 'react'
-import {ReactFlow,ReactFlowProvider,Background,MiniMap,Controls,useReactFlow,applyNodeChanges,applyEdgeChanges,type Node,type Edge} from '@xyflow/react'
+import {ReactFlow,ReactFlowProvider,Background,MiniMap,Controls,useReactFlow,applyNodeChanges,applyEdgeChanges} from '@xyflow/react'
 import {Undo2,Redo2,Play,PanelLeft,ChevronDown,Search,Ellipsis,Workflow,Copy,Trash2,X,Square,Check,GripVertical,Download,Save,LayoutGrid,ShieldCheck,Terminal,Braces,Map as MapIcon} from 'lucide-react'
 import {types,block,order,options,action,uid,ports,triggers,type Kind,type Flow,type Block,type Run} from './engine'
 import {Icon,nameOf,nodeTypes,pretty,download} from './ui'
@@ -27,7 +27,7 @@ function arrange(){try{const level=new Map<string,number>(),rows=new Map<number,
 for(const n of ns){const i=Math.max(0,...f.edges.filter(e=>e.target===n.id).map(e=>1+level.get(e.source)!));level.set(n.id,i);rows.set(i,(rows.get(i)||0)+1)}
 const count=new Map<number,number>();edit({nodes:f.nodes.map(n=>{const i=level.get(n.id);if(i===undefined)return n;const j=count.get(i)||0;count.set(i,j+1);return {...n,position:{x:i*272,y:(j-(rows.get(i)!-1)/2)*180}}})});fit()}catch(e){toast(String(e))}}
 useEffect(()=>{setPreview('');setSource('')},[node?.id])
-useEffect(()=>{if(busy)setTab('Run log')},[busy])
+useEffect(()=>{fit()},[tab,lib]);useEffect(()=>{if(busy)setTab('Run log')},[busy])
 useEffect(()=>{const keys=(e:KeyboardEvent)=>{if((e.target as HTMLElement).matches('input,textarea,select'))return
 if(e.key==='Escape'){select([]);setMenu(false);setTab('')}
 if(e.key==='Delete'||e.key==='Backspace')remove()
@@ -49,14 +49,14 @@ return <section className="editor">
 <div className="center"><div className="area" ref={area} onDragOver={e=>e.preventDefault()} onDrop={e=>{const t=e.dataTransfer.getData('node') as Kind;if(types.includes(t))add(t,e.clientX,e.clientY)}}>
 <div className="float"><button onClick={arrange}><Workflow/>Arrange</button></div>
 <ReactFlow nodeTypes={nodeTypes} fitView fitViewOptions={{padding:.16,maxZoom:1.12}} minZoom={.12} deleteKeyCode={null}
-nodes={f.nodes.map(n=>({...n,selected:selected.includes(n.id),data:{...n.data,status:result?.steps.find(s=>s.id===n.id)?.status}}))}
+nodes={f.nodes.map(n=>({...n,measured:{width:194,height:78},selected:selected.includes(n.id),data:{...n.data,status:result?.steps.find(s=>s.id===n.id)?.status}}))}
 edges={f.edges.map(e=>{const s=result?.steps.find(s=>s.id===e.source),live=s&&s.port===(e.sourceHandle||'out');return {...e,selected:links.includes(e.id),animated:busy&&live,style:{stroke:links.includes(e.id)?'#eb553b':live?'#10a47b':'#8399cb',strokeWidth:2}}})}
 onNodesChange={changes=>{let ids=selected
 for(const a of changes)if(a.type==='select')ids=a.selected?[...new Set([...ids,a.id])]:ids.filter(i=>i!==a.id)
 if(ids!==selected)select(ids)
-if(changes.some(a=>a.type==='position'))edit({nodes:applyNodeChanges(changes as any,f.nodes as Node[]) as Block[]},!drag.current)}}
+if(changes.some(a=>a.type==='position'))edit({nodes:applyNodeChanges(changes,f.nodes) as Block[]},!drag.current)}}
 onNodeDragStart={()=>{drag.current=f;undo.current.push(f);redo.current=[]}} onNodeDragStop={()=>drag.current=null}
-onEdgesChange={changes=>{const edges=applyEdgeChanges(changes as any,f.edges.map(e=>({...e,selected:links.includes(e.id)})) as Edge[]);selectLinks(edges.filter(e=>e.selected).map(e=>e.id))}}
+onEdgesChange={changes=>{const edges=applyEdgeChanges(changes,f.edges.map(e=>({...e,selected:links.includes(e.id)})));selectLinks(edges.filter(e=>e.selected).map(e=>e.id))}}
 onConnect={c=>connect(c.source,c.target,c.sourceHandle)} onEdgeDoubleClick={(_,e)=>edit({edges:f.edges.filter(a=>a.id!==e.id)})} onPaneClick={()=>{select([]);setMenu(false)}}
 onNodeClick={(_,n)=>{if(innerWidth<1100)setLib(false);if(!selected.includes(n.id)&&innerWidth<800)select([n.id])}}>
 <Background gap={22} size={1.2} color="#c7ceda"/><Controls showInteractive={false} orientation="horizontal"/>{map&&<MiniMap pannable zoomable nodeColor="#839acb" style={{width:140,height:85}}/>}

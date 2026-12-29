@@ -6,8 +6,8 @@
     "test": "node --test tests/*.test.ts",
     "build": "tsc && vite build",
     "start": "node server/api.ts",
-    "lint": "prettier --check src server tests",
-    "e2e": "playwright test"
+    "lint": "oxlint src server tests && prettier --check src server tests",
+    "e2e": "playwright test tests/studio.spec.ts --workers=1"
   },
   "keywords": [],
   "author": "",
