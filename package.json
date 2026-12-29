@@ -1,0 +1,31 @@
+{
+  "name": "flowforge",
+  "version": "0.1.0",
+  "description": "",
+  "scripts": {
+    "test": "node --test tests/*.test.ts",
+    "build": "tsc && vite build",
+    "start": "node server/api.ts",
+    "lint": "prettier --check src server tests",
+    "e2e": "playwright test"
+  },
+  "keywords": [],
+  "author": "",
+  "type": "module",
+  "dependencies": {
+    "@playwright/test": "^1.66.1",
+    "@types/node": "^26.6.12",
+    "@types/papaparse": "^5.5.3",
+    "@types/react": "^19.3.4",
+    "@types/react-dom": "^19.3.0",
+    "@xyflow/react": "^13.1.0",
+    "lucide-react": "^1.96.0",
+    "papaparse": "^5.7.2",
+    "prettier": "^3.10.3",
+    "react": "^19.3.1",
+    "react-dom": "^19.3.1",
+    "typescript": "^7.1.2",
+    "vite": "^8.4.6",
+    "zod": "^4.6.7"
+  }
+}
