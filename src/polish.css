@@ -1050,3 +1050,71 @@ svg.branches {
     display: none;
   }
 }
+.boundaries {
+  margin: 0 0 19px;
+  overflow-wrap: anywhere;
+}
+.boundaries > .outline {
+  width: 100%;
+  color: #2856c2;
+  border-color: #cbd9f7;
+}
+.boundaries p {
+  font-size: 12px;
+  color: #566780;
+  line-height: 1.5;
+  margin: 9px 0;
+}
+.boundaries .case-row {
+  width: 100%;
+  text-align: left;
+  border-top: 1px solid var(--line);
+  border-radius: 0;
+  padding: 9px 4px;
+  justify-content: space-between;
+}
+.case-row span:first-child {
+  flex: 1;
+  min-width: 0;
+}
+.case-row b {
+  font-size: 14px;
+  font-variant-numeric: tabular-nums;
+}
+.case-row small {
+  display: block;
+  margin-top: 3px;
+  color: #50617c;
+  font-size: 12px;
+}
+.case-label {
+  padding: 3px 7px;
+  border-radius: 6px;
+  color: #35548a;
+  background: #edf3ff;
+  font-size: 12px;
+}
+.case-label.yes {
+  background: #e1f6ec;
+  color: #076046;
+}
+.case-label.failed {
+  background: #fff1eb;
+  color: #a03513;
+}
+.getting-started {
+  margin-bottom: 26px;
+}
+.getting-started h3 {
+  margin: 2px 0;
+}
+.getting-started ol {
+  padding-left: 22px;
+  line-height: 1.65;
+  font-size: 15px;
+}
+.getting-started a {
+  color: #204cbd;
+  padding: 8px;
+  font-weight: 550;
+}

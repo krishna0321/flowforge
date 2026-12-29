@@ -1,3 +1,4 @@
+import { BoundaryPanel } from "./BoundaryPanel";
 import { useState, useEffect } from "react";
 import {
   CircleCheck,
@@ -327,6 +328,7 @@ export function TestPanel({
         {issue ? <TriangleAlert /> : <CircleCheck />}
         {issue || "Ready to run"}
       </div>
+      {!issue && <BoundaryPanel key={JSON.stringify(f)} f={f} edit={edit} />}
       {result ? (
         <>
           <h3>
